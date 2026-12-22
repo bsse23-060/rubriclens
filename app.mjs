@@ -1,4 +1,4 @@
-import { assess, parseReviewReport } from './src/engine.mjs';
+import { assess, parseReviewReport, riskCoverage, diagnosticRows } from './src/engine.mjs';
 const $=id=>document.getElementById(id);
 const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const pct=x=>(x*100).toFixed(1)+'%';
@@ -119,6 +119,7 @@ function download(){
 function metric(label,value,description){const card=make('div',undefined,'metric');card.append(make('small',label),make('strong',value),make('p',description));return card;}
 function bar(label,value,cls=''){const group=make('div',undefined,'bar-row');const name=make('div',undefined,'bar-label');name.append(make('span',label),make('strong',pct(value)));const p=make('progress',undefined,'progress-large '+cls);p.max=1;p.value=value;p.setAttribute('aria-label',label+' '+pct(value));group.append(name,p);return group;}
 function renderBenchmark(){
+ renderRiskCoverage();
  $('hero-accuracy').textContent=pct(results.learned.accuracy);
  $('hero-baseline').textContent=pct(results.baseline.accuracy);
  $('hero-n').textContent=pct(audit.raw.accuracy);
@@ -178,3 +179,13 @@ async function main(){
  }catch(err){$('status').textContent='Could not load local model. Start the provided local server or use the GitHub Pages site.';$('error').textContent=err.message;}
 }
 main();
+
+function renderRiskCoverage(){
+ const examples=diagnosticRows(dataset,challenge,model),sets=['holdout','challenge'].map(k=>riskCoverage(examples[k]));
+ $('risk-table').replaceChildren(...sets[0].map((a,i)=>{
+  const b=sets[1][i],row=make('tr');row.append(make('th',pct(a.threshold)));
+  row.firstChild.scope='row';
+  for(const s of [a,b]){row.append(make('td',s.accepted+'/'+s.total+' ('+pct(s.coverage)+')'),make('td',s.risk===null?'N/A (none accepted)':s.wrong+'/'+s.accepted+' ('+pct(s.risk)+')'));}
+  return row;
+ }));
+}

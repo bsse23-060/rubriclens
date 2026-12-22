@@ -121,3 +121,10 @@ The integration test exercises real UI controls (example selection, rubric parsi
 - [Logistic regression objective and regularization](https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression) (reference for the method; this project implements its own dependency-free trainer).
 
 **Project provenance:** initial implementation and synthetic examples were created with AI assistance. Metrics are computed by the repository scripts rather than invented. No independent human validation is claimed.
+
+## A 90-second investigation
+1. Reset the sample, compare its illustrative labels, and expand model features. A matched reference passage does not establish that a learner's assertion is correct.
+2. Open the stress audit and inspect a failed answer. Explore **risk-coverage trade-off**: fixed score floors reject additional criteria already passing existing review flags. Risk is the fraction of retained predictions that are wrong; coverage is the fraction of all criteria retained.
+3. Make an independent reviewer decision and record a rationale. Export and restore the review report locally; recalculation protects against stale derived totals but does not authenticate the reviewer.
+
+The diagnostic adapts the risk-coverage concept from [El-Yaniv & Wiener (JMLR 2010)](https://jmlr.org/papers/v11/el-yaniv10a.html). These fixed score floors are illustrative and were not selected using the main held-out or challenge sets. No score threshold is endorsed for deployment; the model has not been calibrated or independently validated.

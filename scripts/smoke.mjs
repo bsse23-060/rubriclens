@@ -26,6 +26,7 @@ try {
  assert.equal(await page.locator('.criterion').count(),2);
  assert.equal(await page.locator('#hero-accuracy').textContent(),'82.2%');
  assert.equal(await page.locator('#hero-n').textContent(),'55.0%');
+ await page.locator('.risk-detail summary').click();assert.equal(await page.locator('#risk-table tr').count(),6);assert.match(await page.locator('#risk-table tr').first().textContent(),/59[/]90.*5[/]59.*15[/]40.*8[/]15/);await page.locator('.risk-detail summary').click();
  await page.getByRole('button',{name:'Inspect',exact:true}).first().click();
  assert.match(await page.locator('#sample-domain').textContent(),/stress case/);
  assert.match(await page.locator('#comparison-text').textContent(),/differ/);

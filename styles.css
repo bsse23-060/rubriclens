@@ -141,3 +141,5 @@ td:nth-child(3){color:var(--green2);font-weight:750}
 .candidate-feedback{border-top:1px solid #29414f;padding-top:9px;margin:10px 0}.reviewer{background:#0e1c27;border:1px solid #334d5b;border-radius:9px;padding:10px;margin-top:10px}.reviewer-title{display:block;color:var(--green2);font-size:12px;margin-bottom:7px}.reviewer select{margin-bottom:7px}.human-summary{background:#1e3539;border:1px solid #436b66;padding:12px;border-radius:10px;margin-top:13px;font-size:13px}.human-summary strong{color:var(--green2)}.human-summary p{margin:4px 0;color:var(--sub)}
 
 #report-file:focus-visible + button, .actions:focus-within #import-report-label{outline:2px solid currentColor;outline-offset:3px}#import-report-label{cursor:pointer}#import-status{overflow-wrap:anywhere}
+
+.risk-detail{margin:1rem 0;padding:.9rem;border:1px solid #c7d6ce;border-radius:.5rem}.risk-detail summary{cursor:pointer;font-weight:650}.risk-detail .table-scroll{overflow:auto}

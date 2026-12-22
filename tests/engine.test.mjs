@@ -71,3 +71,18 @@ test('prototype-like tokens do not pollute IDF or scores',()=>{
 const reportFixture=()=>({schema:'rubriclens.report.v1',modelVersion:model.version,datasetSHA256:model.datasetSHA256,question:'DNS?',answer:'TTL bounds cache lifetime',source:'DNS TTL',criteria:[{label:'TTL',aliases:['cache lifetime']}],suggestedPoints:999,humanReview:{reviewerSelectedTotal:99,items:[{criterionIndex:1,points:1,rationale:'Check source',complete:true}]}});
 test('report import ignores derived totals and model predictions',()=>{const r=parseReviewReport(JSON.stringify(reportFixture()),model);assert.equal(r.items[0].complete,false);assert.equal(r.items[0].rationale,'Check source');assert.equal(r.suggestedPoints,undefined);assert.equal(r.humanReview,undefined);});
 test('report import rejects mismatched versions and invalid inputs or choices',()=>{for(const alter of [r=>r.modelVersion='unknown',r=>r.datasetSHA256='invalid',r=>r.criteria=[{label:'one | two',aliases:[]}],r=>r.humanReview.items[0].points=2,r=>r.humanReview.items[0].criterionIndex=2,r=>r.answer='x'.repeat(6001)]){const r=reportFixture();alter(r);assert.throws(()=>parseReviewReport(JSON.stringify(r),model));}assert.throws(()=>parseReviewReport('bad json',model));});
+
+test('risk and coverage count only unflagged rows and handle no retained rows',async()=>{
+ const {riskCoverage}=await import('../src/engine.mjs');
+ const r=riskCoverage([{score:.9,suggestion:1,expected:1,flagged:false},{score:.2,suggestion:0,expected:1,flagged:false},{score:.98,suggestion:1,expected:0,flagged:true}],[.5,.85,1]);
+ assert.deepEqual(r,[{threshold:.5,accepted:2,total:3,wrong:1,coverage:2/3,risk:.5},{threshold:.85,accepted:1,total:3,wrong:0,coverage:1/3,risk:0},{threshold:1,accepted:0,total:3,wrong:0,coverage:0,risk:null}]);
+});
+test('risk-coverage audit agrees with stored benchmark at default floor and coverage decreases monotonically',async()=>{
+ const {riskCoverage,diagnosticRows}=await import('../src/engine.mjs');
+ const challenge=JSON.parse(fs.readFileSync(new URL('../data/challenge.json',import.meta.url),'utf8'));
+ const audit=JSON.parse(fs.readFileSync(new URL('../data/audit.json',import.meta.url),'utf8'));
+ const d=diagnosticRows(data,challenge,model),a=riskCoverage(d.holdout),b=riskCoverage(d.challenge);
+ assert.equal(a[0].coverage,results.selective.coverage);assert.ok(Math.abs(1-a[0].risk-results.selective.accuracy)<1e-12);
+ assert.equal(b[0].coverage,audit.unflagged.coverage);assert.ok(Math.abs(1-b[0].risk-audit.unflagged.accuracy)<1e-12);
+ for(const seq of [a,b])assert.ok(seq.every((x,i)=>!i||x.coverage<=seq[i-1].coverage));
+});

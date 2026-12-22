@@ -146,3 +146,18 @@ export function classificationMetrics(expected,predicted) {
   const {tp,tn,fp,fn}=counts, safe=(a,b)=>b?a/b:0,p=safe(tp,tp+fp),r=safe(tp,tp+fn);
   return {...counts,n:expected.length,accuracy:safe(tp+tn,expected.length),precision:p,recall:r,f1:safe(2*p*r,p+r),balancedAccuracy:(r+safe(tn,tn+fp))/2};
 }
+
+// Descriptive reject-option audit on frozen labeled rows; never tune using this table.
+export function riskCoverage(rows, thresholds=[.5,.6,.7,.8,.9,1]){
+ if(!rows.length)throw Error('Expected labeled criteria.');
+ return thresholds.map(threshold=>{
+  const accepted=rows.filter(r=>!r.flagged&&Math.max(r.score,1-r.score)>=threshold);
+  const wrong=accepted.filter(r=>r.suggestion!==r.expected).length;
+  return {threshold,accepted:accepted.length,total:rows.length,wrong,coverage:accepted.length/rows.length,risk:accepted.length?wrong/accepted.length:null};
+ });
+}
+export function diagnosticRows(dataset,challenge,model){
+ const score=(q,e)=>assess({answer:e.answer,criteria:q.criteria,source:q.source,model}).rows.map((r,i)=>({score:r.modelScore,suggestion:r.suggestion,expected:e.labels[i],flagged:r.decision==='review'}));
+ return {holdout:dataset.questions.filter(q=>q.split==='test').flatMap(q=>q.examples.flatMap(e=>score(q,e))),
+ challenge:challenge.examples.flatMap(e=>score(dataset.questions.find(q=>q.id===e.group),e))};
+}
