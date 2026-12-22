@@ -1,0 +1,22 @@
+name: Reproducible ML benchmark
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run train
+      - run: npm run audit
+      - run: npm test
+      - run: git diff --exit-code -- data/model.json data/results.json data/audit.json
+      - run: npx playwright install --with-deps chromium
+      - run: npm run smoke

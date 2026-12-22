@@ -1,0 +1,1724 @@
+{
+  "title": "RubricLens synthetic criterion-support benchmark",
+  "version": 1,
+  "provenance": "AI-assisted authored educational examples, not actual student data. Labels are illustrative criterion-support judgements, not instructor grades. Groups split by question ID; no examples from test questions are used for training.",
+  "questions": [
+    {
+      "id": "dns",
+      "split": "train",
+      "domain": "Computer networks",
+      "question": "Why are DNS responses cached, and what limits their lifetime?",
+      "source": "DNS caching lets a recursive resolver reuse a saved answer and avoid repeating network queries. A record's time-to-live (TTL) limits how long the cached answer can be reused before it must be refreshed.",
+      "criteria": [
+        {
+          "label": "Avoid repeated DNS lookup",
+          "aliases": [
+            "reuse previously resolved answer",
+            "avoid repeated queries",
+            "reduce lookup delay",
+            "reuse a saved record"
+          ]
+        },
+        {
+          "label": "TTL bounds cache lifetime",
+          "aliases": [
+            "time to live limits reuse",
+            "expires after TTL",
+            "refresh after expiry",
+            "cache lifetime is limited"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "dns-01",
+          "answer": "A resolver saves answers to avoid repeated queries; the TTL limits how long the saved record can be reused.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "dns-02",
+          "answer": "The resolver can reuse a previous answer instead of contacting servers again. It refreshes the result after expiry.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "dns-03",
+          "answer": "Caching reduces lookup delay.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "dns-04",
+          "answer": "TTL controls when the cache expires.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "dns-05",
+          "answer": "DNS translates names into IP addresses.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "dns-06",
+          "answer": "DNS does not avoid repeated queries; TTL still limits the cache lifetime.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "dns-07",
+          "answer": "Responses are reusable forever because TTL never expires.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "dns-08",
+          "answer": "It reuses a saved record, but cache entries are permanent.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "dns-09",
+          "answer": "",
+          "labels": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tcp",
+      "split": "train",
+      "domain": "Computer networks",
+      "question": "How does TCP provide reliable delivery? Explain sequence numbers and retransmissions.",
+      "source": "TCP assigns byte sequence numbers so the receiver can order data and recognize duplicates. A sender retransmits data when acknowledgement does not arrive in time or loss is otherwise detected.",
+      "criteria": [
+        {
+          "label": "Sequence numbers order data and detect duplicates",
+          "aliases": [
+            "byte sequence numbers identify order",
+            "sequence numbers arrange bytes",
+            "identify duplicates",
+            "order received data"
+          ]
+        },
+        {
+          "label": "Retransmission recovers loss",
+          "aliases": [
+            "retransmit unacknowledged data",
+            "resend lost data",
+            "timeout triggers retransmission",
+            "retransmit missing segments"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "tcp-01",
+          "answer": "Sequence numbers help the recipient order bytes; missing segments are retransmitted.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "tcp-02",
+          "answer": "The receiver recognizes duplicate data through sequence numbers. A timeout causes the sender to resend unacknowledged bytes.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "tcp-03",
+          "answer": "Sequence numbers tell the receiver the order.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "tcp-04",
+          "answer": "Lost segments are sent again after a timeout.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "tcp-05",
+          "answer": "TCP uses IP addresses to route packets.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "tcp-06",
+          "answer": "Sequence numbers do not indicate order, but missing data is retransmitted.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "tcp-07",
+          "answer": "TCP never resends data. Sequence numbers are irrelevant.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "tcp-08",
+          "answer": "The receiver orders data but the sender drops all lost data.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "tcp-09",
+          "answer": "",
+          "labels": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subnet",
+      "split": "train",
+      "domain": "Computer networks",
+      "question": "What are the purposes of a subnet mask and a default gateway?",
+      "source": "A subnet mask separates the network prefix from host bits so a host can tell whether a destination is on the same subnet. A default gateway forwards traffic to destinations outside the local subnet.",
+      "criteria": [
+        {
+          "label": "Mask distinguishes network and host bits",
+          "aliases": [
+            "separates network prefix and host bits",
+            "identifies local subnet",
+            "distinguish network part from host part",
+            "determine same subnet"
+          ]
+        },
+        {
+          "label": "Gateway forwards off-subnet traffic",
+          "aliases": [
+            "route beyond local subnet",
+            "forward traffic to other networks",
+            "send nonlocal packets to router",
+            "outside subnet forwarding"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "subnet-01",
+          "answer": "The mask separates the network prefix from host bits; the gateway routes packets to other networks.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "subnet-02",
+          "answer": "A host checks whether the destination is local using its mask, then sends nonlocal traffic via a router.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "subnet-03",
+          "answer": "The mask identifies which bits belong to the subnet.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "subnet-04",
+          "answer": "The default gateway forwards traffic outside the subnet.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "subnet-05",
+          "answer": "The IP address is written as four numbers.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "subnet-06",
+          "answer": "The mask never distinguishes network bits, although the gateway forwards nonlocal traffic.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "subnet-07",
+          "answer": "Both the gateway and mask encrypt packets.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "subnet-08",
+          "answer": "The mask separates host and network parts; the gateway refuses nonlocal packets.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "subnet-09",
+          "answer": "",
+          "labels": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cache",
+      "split": "train",
+      "domain": "Systems",
+      "question": "Why do CPU caches improve performance, and what is temporal locality?",
+      "source": "A CPU cache stores frequently or recently accessed data near the processor, reducing average memory access latency. Temporal locality means that a recently accessed item is likely to be accessed again soon.",
+      "criteria": [
+        {
+          "label": "Cache reduces average memory access latency",
+          "aliases": [
+            "fast cache reduces memory access time",
+            "avoid slower main memory",
+            "stores data near processor",
+            "reduce latency"
+          ]
+        },
+        {
+          "label": "Temporal locality predicts reuse of recent items",
+          "aliases": [
+            "recently accessed data likely accessed again",
+            "reuse recent data",
+            "recent item accessed soon",
+            "time based likelihood of reuse"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "cache-01",
+          "answer": "Caches avoid slower main memory. Temporal locality means a recently used item is likely to be reused soon.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "cache-02",
+          "answer": "Keeping data near the CPU lowers the time to access memory; recent references are likely to recur.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "cache-03",
+          "answer": "Caches reduce access latency.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "cache-04",
+          "answer": "Temporal locality means likely reuse of recent data.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "cache-05",
+          "answer": "A hard drive stores files.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "cache-06",
+          "answer": "A cache does not reduce memory latency, but recently accessed items may be reused.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "cache-07",
+          "answer": "Temporal locality means recent items are never reused. Caches increase latency.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "cache-08",
+          "answer": "Access time decreases; temporal locality is about adjacent addresses, not time.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "cache-09",
+          "answer": "",
+          "labels": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "database",
+      "split": "train",
+      "domain": "Databases",
+      "question": "Why use a primary key and a foreign key in relational tables?",
+      "source": "A primary key uniquely identifies a row within a table. A foreign key references a key in another table and enforces a valid relationship through referential integrity.",
+      "criteria": [
+        {
+          "label": "Primary key uniquely identifies each row",
+          "aliases": [
+            "unique row identifier",
+            "uniquely identifies record",
+            "unique key for every row",
+            "identify table row without ambiguity"
+          ]
+        },
+        {
+          "label": "Foreign key enforces referential integrity",
+          "aliases": [
+            "references another table key",
+            "valid relationship between tables",
+            "foreign key references parent",
+            "referential integrity"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "database-01",
+          "answer": "The primary key identifies a row uniquely. The foreign key references the parent table, ensuring a valid relationship.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "database-02",
+          "answer": "Every record has a unique identifier, and the referencing column must correspond to an existing parent key.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "database-03",
+          "answer": "A primary key is the unique identifier for rows.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "database-04",
+          "answer": "Foreign keys enforce referential integrity between tables.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "database-05",
+          "answer": "SQL is used to write queries.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "database-06",
+          "answer": "Primary keys do not uniquely identify rows; foreign keys reference parent keys.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "database-07",
+          "answer": "Primary keys allow duplicate identities and foreign keys do not reference anything.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "database-08",
+          "answer": "A primary key uniquely identifies records; a foreign key can reference nonexistent parents.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "database-09",
+          "answer": "",
+          "labels": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transaction",
+      "split": "train",
+      "domain": "Databases",
+      "question": "What do atomicity and durability mean for a database transaction?",
+      "source": "Atomicity means a transaction's operations succeed as a unit or are rolled back together. Durability means that committed changes persist even if the system crashes afterward.",
+      "criteria": [
+        {
+          "label": "Atomicity is all-or-nothing",
+          "aliases": [
+            "all operations succeed or rollback",
+            "all or nothing transaction",
+            "rollback the whole transaction",
+            "succeed as a unit"
+          ]
+        },
+        {
+          "label": "Durability preserves committed changes after crash",
+          "aliases": [
+            "committed data persists after failure",
+            "committed changes survive crash",
+            "changes remain after restart",
+            "durable commit survives failure"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "transaction-01",
+          "answer": "All operations commit together or roll back; once committed the changes survive a crash.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "transaction-02",
+          "answer": "A transaction succeeds as one unit, and committed data is retained after failure.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "transaction-03",
+          "answer": "Atomicity is all or nothing.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "transaction-04",
+          "answer": "Committed changes remain after a restart.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "transaction-05",
+          "answer": "A transaction can read a database.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "transaction-06",
+          "answer": "Atomicity permits partial commits, but durability preserves committed data after a crash.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "transaction-07",
+          "answer": "Atomicity is partial success. Durability loses committed updates.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "transaction-08",
+          "answer": "All operations are rolled back on failure but commits disappear on restart.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "transaction-09",
+          "answer": "",
+          "labels": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "testing",
+      "split": "train",
+      "domain": "Software quality",
+      "question": "How do equivalence partitioning and boundary value analysis reduce test cases?",
+      "source": "Equivalence partitioning divides inputs into classes expected to behave similarly and selects representatives. Boundary value analysis tests values at and immediately around transitions between input classes, where defects often occur.",
+      "criteria": [
+        {
+          "label": "Partitioning groups inputs by expected behavior",
+          "aliases": [
+            "group equivalent inputs and choose representatives",
+            "divide input domain into classes",
+            "representative cases per class",
+            "inputs behave similarly"
+          ]
+        },
+        {
+          "label": "Boundary analysis targets transition edges",
+          "aliases": [
+            "test values at and around boundaries",
+            "edge values near limits",
+            "test at class transitions",
+            "values just below and above limits"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "testing-01",
+          "answer": "Choose a representative from each input class; test just below, at, and above each limit.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "testing-02",
+          "answer": "Partition the domain into groups with identical expected results; check edges where their rules change.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "testing-03",
+          "answer": "Group similar inputs and select one representative.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "testing-04",
+          "answer": "Boundary analysis tests values around limits.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "testing-05",
+          "answer": "Regression tests run after code changes.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "testing-06",
+          "answer": "Partitioning does not group similar inputs, but boundary analysis checks class edges.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "testing-07",
+          "answer": "Partitioning tests random cases only and boundary analysis avoids edges.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "testing-08",
+          "answer": "Inputs are grouped by expected behavior; boundaries are never tested.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "testing-09",
+          "answer": "",
+          "labels": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deadlock",
+      "split": "train",
+      "domain": "Systems",
+      "question": "How do mutual exclusion and circular wait contribute to deadlock?",
+      "source": "Mutual exclusion means that a resource can be held by only one process at a time. Circular wait occurs when processes form a cycle, each waiting for a resource held by the next.",
+      "criteria": [
+        {
+          "label": "Mutual exclusion restricts resource to one process",
+          "aliases": [
+            "only one process holds resource",
+            "exclusive resource access",
+            "one holder at a time",
+            "resource cannot be shared simultaneously"
+          ]
+        },
+        {
+          "label": "Circular wait forms a dependency cycle",
+          "aliases": [
+            "cycle of processes waiting for resources",
+            "each waits for resource held by next",
+            "waiting dependencies form a loop",
+            "circular chain of waiting"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "deadlock-01",
+          "answer": "Only one process can hold the resource, and the processes wait in a cycle for each other's resources.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "deadlock-02",
+          "answer": "A resource has exclusive ownership. Each member in the chain waits on the next, forming a loop.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "deadlock-03",
+          "answer": "Only one process uses the resource at a time.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "deadlock-04",
+          "answer": "Processes wait in a circular chain.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "deadlock-05",
+          "answer": "The scheduler assigns CPU time.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "deadlock-06",
+          "answer": "All processes can share the resource, but each waits on the next in a cycle.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "deadlock-07",
+          "answer": "Mutual exclusion allows simultaneous use and circular wait has no cycles.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "deadlock-08",
+          "answer": "Exclusive access matters but each process never waits on another.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "deadlock-09",
+          "answer": "",
+          "labels": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "http",
+      "split": "train",
+      "domain": "Web fundamentals",
+      "question": "What is the difference between an HTTP request and response?",
+      "source": "A client sends a request containing a method and a target resource. A server sends a response containing a status code and, when applicable, a representation of the requested resource.",
+      "criteria": [
+        {
+          "label": "Client request specifies method and resource",
+          "aliases": [
+            "client sends request with method and target",
+            "request method and path",
+            "client asks server for resource",
+            "client identifies desired resource"
+          ]
+        },
+        {
+          "label": "Server response includes status and optional content",
+          "aliases": [
+            "server returns status code and content",
+            "response status code",
+            "server sends representation",
+            "server indicates request result"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "http-01",
+          "answer": "The client requests a target resource with a method, and the server returns a status code and optional content.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "http-02",
+          "answer": "A browser asks for a URL with GET; the server reports the outcome and may send resource data.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "http-03",
+          "answer": "The client sends a method and resource path.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "http-04",
+          "answer": "A response includes a server status code.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "http-05",
+          "answer": "HTTP runs over a network.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "http-06",
+          "answer": "Requests never identify resources. Responses report the result through a status code.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "http-07",
+          "answer": "The server sends all requests and the client sends all responses.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "http-08",
+          "answer": "The client identifies the requested resource; the response has no result or content.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "http-09",
+          "answer": "",
+          "labels": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hashing",
+      "split": "train",
+      "domain": "Algorithms",
+      "question": "Why are hash tables often fast, and why must collisions be handled?",
+      "source": "A hash table uses a hash function to map keys to bucket locations, often permitting near-constant average lookup time. Distinct keys may map to the same bucket, so collision resolution preserves access to both keys.",
+      "criteria": [
+        {
+          "label": "Hashing maps keys to buckets for efficient lookup",
+          "aliases": [
+            "hash function maps key to location",
+            "key to bucket mapping",
+            "average constant time lookup",
+            "direct hash based lookup"
+          ]
+        },
+        {
+          "label": "Collisions occur when different keys map together and need resolution",
+          "aliases": [
+            "distinct keys map to same bucket",
+            "handle colliding keys",
+            "collision resolution keeps keys accessible",
+            "multiple keys same hash location"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "hashing-01",
+          "answer": "Hashing locates the bucket for a key quickly. Different keys may collide in the same bucket, so both must remain retrievable.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "hashing-02",
+          "answer": "The hash function provides an index instead of scanning. Multiple keys can map to that index and need a resolution policy.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "hashing-03",
+          "answer": "A hash function maps a key to a bucket.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "hashing-04",
+          "answer": "A collision is two distinct keys sharing the same bucket.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "hashing-05",
+          "answer": "A list stores items in order.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "hashing-06",
+          "answer": "Hash functions cannot map keys to locations; collisions occur when distinct keys share a bucket.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "hashing-07",
+          "answer": "Hashing scans every item and collision handling discards every key.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "hashing-08",
+          "answer": "A hash directs lookup, but different keys always have distinct hashes.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "hashing-09",
+          "answer": "",
+          "labels": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "polling",
+      "split": "train",
+      "domain": "Embedded systems",
+      "question": "Contrast polling with interrupts for checking a sensor.",
+      "source": "Polling repeatedly checks a device's state, often on a timer or loop. An interrupt lets the device signal the processor when an event occurs, allowing other work between events.",
+      "criteria": [
+        {
+          "label": "Polling repeatedly checks device state",
+          "aliases": [
+            "check sensor repeatedly",
+            "periodic state checks",
+            "loop checks status",
+            "processor repeatedly asks device"
+          ]
+        },
+        {
+          "label": "Interrupt signals processor on event",
+          "aliases": [
+            "device signals CPU when event occurs",
+            "event notification triggers handler",
+            "processor notified on state change",
+            "interrupt triggered by event"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "polling-01",
+          "answer": "Polling checks the sensor in a loop; interrupts notify the CPU as events occur.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "polling-02",
+          "answer": "The CPU periodically reads the device state. With interrupts, the device requests handling only on an event.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "polling-03",
+          "answer": "Polling reads the sensor repeatedly.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "polling-04",
+          "answer": "Interrupts signal the processor on an event.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "polling-05",
+          "answer": "A sensor measures temperature.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "polling-06",
+          "answer": "Polling never checks state repeatedly; an interrupt signals the CPU when an event occurs.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "polling-07",
+          "answer": "Polling is one check only and interrupts never notify the CPU.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "polling-08",
+          "answer": "A loop polls the device, while interrupts are not event-driven.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "polling-09",
+          "answer": "",
+          "labels": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "version",
+      "split": "train",
+      "domain": "Software engineering",
+      "question": "What are the purposes of commits and branches in version control?",
+      "source": "A commit records a snapshot of changes with history. A branch is a movable reference to a line of development, enabling changes to be developed independently before integration.",
+      "criteria": [
+        {
+          "label": "Commit records snapshot and history",
+          "aliases": [
+            "record changes with history",
+            "save version snapshot",
+            "commit captures changes",
+            "snapshot of project revision"
+          ]
+        },
+        {
+          "label": "Branch enables independent development",
+          "aliases": [
+            "separate line of development",
+            "work independently before merge",
+            "isolate feature work",
+            "movable reference to development line"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "version-01",
+          "answer": "A commit records a snapshot; a branch lets features develop independently before merging.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "version-02",
+          "answer": "Changes are recorded as revisions. A branch provides a separate track of work for experiments.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "version-03",
+          "answer": "A commit is a snapshot of changes.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "version-04",
+          "answer": "Branches separate independent lines of work.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "version-05",
+          "answer": "Version control can be hosted online.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "version-06",
+          "answer": "A commit never records a snapshot, but branches isolate feature work.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "version-07",
+          "answer": "Commits only delete history and branches force everyone into one line.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "version-08",
+          "answer": "A commit records changes, but branches cannot isolate development.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "version-09",
+          "answer": "",
+          "labels": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "normalization",
+      "split": "test",
+      "domain": "Databases",
+      "question": "Why normalize a relational database, and what tradeoff can arise?",
+      "source": "Normalization separates attributes into related tables to reduce redundant data and update anomalies. Reconstructing information across these tables may require joins, which can add query complexity and cost.",
+      "criteria": [
+        {
+          "label": "Normalization reduces redundancy and anomalies",
+          "aliases": [
+            "reduce repeated data",
+            "avoid update anomalies",
+            "separate data to avoid duplication",
+            "minimize redundant storage"
+          ]
+        },
+        {
+          "label": "Joins add retrieval complexity or cost",
+          "aliases": [
+            "queries may need additional joins",
+            "joins increase query complexity",
+            "reconstruct data using joins",
+            "joining tables can cost more"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "normalization-01",
+          "answer": "Splitting tables reduces duplicate data and update anomalies. Reconstructing the records may require more joins.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "normalization-02",
+          "answer": "It avoids storing the same fact many times, although fetching a combined view can involve extra joins.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "normalization-03",
+          "answer": "Normalization reduces data redundancy.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "normalization-04",
+          "answer": "Queries may become more complex because they need additional joins.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "normalization-05",
+          "answer": "A database uses disk space.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "normalization-06",
+          "answer": "Normalization intentionally increases duplicated facts, but joins can increase query complexity.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "normalization-07",
+          "answer": "It does not reduce redundancy and never requires a join.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "normalization-08",
+          "answer": "Normalization avoids update anomalies but joining tables is always free.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "normalization-09",
+          "answer": "",
+          "labels": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tls",
+      "split": "test",
+      "domain": "Security fundamentals",
+      "question": "What does TLS encryption protect, and what does certificate validation establish?",
+      "source": "TLS encryption protects data exchanged over the connection against passive reading. Validating the server certificate checks its chain of trust and expected hostname, helping authenticate the server identity.",
+      "criteria": [
+        {
+          "label": "Encryption protects confidentiality in transit",
+          "aliases": [
+            "prevent network observers reading data",
+            "protect exchanged data from eavesdropping",
+            "encrypt data in transit",
+            "confidentiality of communication"
+          ]
+        },
+        {
+          "label": "Certificate validation authenticates server identity",
+          "aliases": [
+            "verify server identity",
+            "check certificate trust and hostname",
+            "validate certificate chain and host name",
+            "authenticate expected server"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "tls-01",
+          "answer": "TLS hides data from passive network observers and validates a trusted certificate for the intended hostname.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "tls-02",
+          "answer": "Connection data is encrypted while traveling; the certificate helps prove that the peer is the expected server.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "tls-03",
+          "answer": "TLS protects the confidentiality of transmitted data.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "tls-04",
+          "answer": "Certificate validation checks whether the server identity is trusted.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "tls-05",
+          "answer": "A browser opens a web page.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "tls-06",
+          "answer": "Encryption does not protect confidentiality. Validating the certificate authenticates the server.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "tls-07",
+          "answer": "TLS sends secrets in plaintext and certificates do not verify identity.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "tls-08",
+          "answer": "TLS prevents passive reading, but certificates never establish a server's identity.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "tls-09",
+          "answer": "",
+          "labels": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "overfit",
+      "split": "test",
+      "domain": "Machine learning",
+      "question": "What is overfitting, and why keep a held-out test set?",
+      "source": "Overfitting occurs when a model learns noise or idiosyncrasies of training data, leading to worse generalization to new data. A held-out test set estimates performance on unseen examples without being used during training or model selection.",
+      "criteria": [
+        {
+          "label": "Overfitting learns training specifics and generalizes poorly",
+          "aliases": [
+            "fit noise in training data",
+            "poor performance on unseen data",
+            "memorize training examples instead of generalizing",
+            "learn idiosyncrasies"
+          ]
+        },
+        {
+          "label": "Held-out test estimates unseen performance without training",
+          "aliases": [
+            "evaluate on unseen examples",
+            "test data excluded from training",
+            "measure generalization on held out data",
+            "independent performance estimate"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "overfit-01",
+          "answer": "The model memorizes training noise rather than generalizing. An untouched test set estimates how it works on new examples.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "overfit-02",
+          "answer": "When training-specific details dominate, new data performance drops; keeping test examples separate gives an independent evaluation.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "overfit-03",
+          "answer": "Overfitting means learning training noise instead of general patterns.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "overfit-04",
+          "answer": "Keep the test set out of training to measure generalization.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "overfit-05",
+          "answer": "A model contains parameters.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "overfit-06",
+          "answer": "Overfitting always improves generalization, but a held-out set tests unseen data.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "overfit-07",
+          "answer": "Training data noise cannot be learned and test examples must be used to tune the model.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "overfit-08",
+          "answer": "Overfitting hurts unseen performance; the test set should be reused for training.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "overfit-09",
+          "answer": "",
+          "labels": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "index",
+      "split": "test",
+      "domain": "Databases",
+      "question": "How can a database index help reads, and why can it slow writes?",
+      "source": "An index organizes search keys so a query can locate matching rows without scanning an entire table. Inserts, deletes and updates can require index maintenance, increasing write overhead and storage usage.",
+      "criteria": [
+        {
+          "label": "Index finds rows without full scan",
+          "aliases": [
+            "locate records quickly by search key",
+            "avoid scanning whole table",
+            "speed up lookups",
+            "organized index improves retrieval"
+          ]
+        },
+        {
+          "label": "Index maintenance adds write overhead",
+          "aliases": [
+            "updates must maintain indexes",
+            "extra work on writes",
+            "inserts update index structure",
+            "index maintenance costs time and storage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "index-01",
+          "answer": "An index locates rows without scanning the full table; writes update the index as well.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "index-02",
+          "answer": "Indexed search reduces lookup work. Inserts and deletes have additional index maintenance overhead.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "index-03",
+          "answer": "Indexes speed up searching for matching records.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "index-04",
+          "answer": "Updating indexed columns can require extra maintenance.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "index-05",
+          "answer": "SQL tables have columns.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "index-06",
+          "answer": "Indexes do not help find rows, but writes maintain the index.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "index-07",
+          "answer": "Indexes force full scans and require zero maintenance on inserts.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "index-08",
+          "answer": "They avoid full scans; new rows never require index maintenance.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "index-09",
+          "answer": "",
+          "labels": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mqtt",
+      "split": "test",
+      "domain": "Embedded systems",
+      "question": "What are the roles of a publisher and a subscriber in MQTT?",
+      "source": "An MQTT publisher sends messages to a broker on a named topic. A subscriber registers interest in topics and receives matching messages from the broker.",
+      "criteria": [
+        {
+          "label": "Publisher sends topic messages to broker",
+          "aliases": [
+            "publish messages on a topic",
+            "send topic data to broker",
+            "publisher transmits events with topic name",
+            "send data under named topic"
+          ]
+        },
+        {
+          "label": "Subscriber receives matching topics from broker",
+          "aliases": [
+            "subscribe to topics and receive messages",
+            "register interest in topics",
+            "receive matching topic messages",
+            "broker delivers subscribed content"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "mqtt-01",
+          "answer": "Publishers send messages to a broker using topic names, and subscribers receive matching topics they registered for.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "mqtt-02",
+          "answer": "A sender publishes an event on a topic; interested clients receive the event through subscriptions.",
+          "labels": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "mqtt-03",
+          "answer": "A publisher sends topic messages to a broker.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "mqtt-04",
+          "answer": "Subscribers get messages matching registered topics.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "mqtt-05",
+          "answer": "MQTT is used by IoT devices.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "mqtt-06",
+          "answer": "The publisher never sends topic data, but the subscriber receives matching messages.",
+          "labels": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "mqtt-07",
+          "answer": "Publishers only receive messages and subscribers never register topics.",
+          "labels": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "mqtt-08",
+          "answer": "Publishers send topic data; subscribers receive every topic regardless of subscription.",
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "mqtt-09",
+          "answer": "",
+          "labels": [
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

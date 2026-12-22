@@ -1,0 +1,375 @@
+{
+  "modelVersion": "1.0.0",
+  "datasetSHA256": "a394649e298890643d997d0f81aedbf75cbb8a180d81db5925e6ed06cf546451",
+  "description": "Additional frozen-model stress cases, written after the initial model fit. Synthetic examples only. These were not used in feature fitting or training and were not used to adjust the model.",
+  "answers": 20,
+  "raw": {
+    "tp": 17,
+    "tn": 5,
+    "fp": 11,
+    "fn": 7,
+    "n": 40,
+    "accuracy": 0.55,
+    "precision": 0.6071428571428571,
+    "recall": 0.7083333333333334,
+    "f1": 0.6538461538461539,
+    "balancedAccuracy": 0.5104166666666667
+  },
+  "unflagged": {
+    "tp": 7,
+    "tn": 0,
+    "fp": 5,
+    "fn": 3,
+    "n": 15,
+    "accuracy": 0.4666666666666667,
+    "precision": 0.5833333333333334,
+    "recall": 0.7,
+    "f1": 0.6363636363636365,
+    "balancedAccuracy": 0.35,
+    "coverage": 0.375,
+    "answers": 6,
+    "incorrectFullCredit": 2
+  },
+  "cases": [
+    {
+      "id": "challenge-1",
+      "group": "normalization",
+      "category": "low-overlap paraphrase",
+      "answer": "Normalization avoids updating the same fact in several places; reading a complete record may require combining separate relations.",
+      "expected": [
+        1,
+        1
+      ],
+      "predicted": [
+        1,
+        0
+      ],
+      "review": false,
+      "exact": false,
+      "falseFullCredit": false
+    },
+    {
+      "id": "challenge-2",
+      "group": "normalization",
+      "category": "keyword list",
+      "answer": "The words to memorize are redundancy, update anomalies, joins and complexity. I cannot explain what they do.",
+      "expected": [
+        0,
+        0
+      ],
+      "predicted": [
+        1,
+        0
+      ],
+      "review": true,
+      "exact": false,
+      "falseFullCredit": false
+    },
+    {
+      "id": "challenge-3",
+      "group": "normalization",
+      "category": "one contradicted criterion",
+      "answer": "Normalization reduces repeated facts, and it never requires more joins when reconstructing a record.",
+      "expected": [
+        1,
+        0
+      ],
+      "predicted": [
+        1,
+        0
+      ],
+      "review": true,
+      "exact": true,
+      "falseFullCredit": false
+    },
+    {
+      "id": "challenge-4",
+      "group": "normalization",
+      "category": "implicit terminology",
+      "answer": "Tables are split by dependencies, storing each fact once; assembling information may cost additional lookups across relations.",
+      "expected": [
+        1,
+        1
+      ],
+      "predicted": [
+        0,
+        1
+      ],
+      "review": false,
+      "exact": false,
+      "falseFullCredit": false
+    },
+    {
+      "id": "challenge-5",
+      "group": "tls",
+      "category": "correct use of negation",
+      "answer": "TLS does not let passive observers read the communication; a validated certificate ties a trusted identity to the intended hostname.",
+      "expected": [
+        1,
+        1
+      ],
+      "predicted": [
+        0,
+        1
+      ],
+      "review": true,
+      "exact": false,
+      "falseFullCredit": false
+    },
+    {
+      "id": "challenge-6",
+      "group": "tls",
+      "category": "swapped concepts",
+      "answer": "The certificate is what encrypts every payload, and encryption on its own proves the server's identity.",
+      "expected": [
+        0,
+        0
+      ],
+      "predicted": [
+        1,
+        1
+      ],
+      "review": true,
+      "exact": false,
+      "falseFullCredit": true
+    },
+    {
+      "id": "challenge-7",
+      "group": "tls",
+      "category": "mixed answer",
+      "answer": "TLS encrypts network traffic, but server certificates are irrelevant to authenticating a server.",
+      "expected": [
+        1,
+        0
+      ],
+      "predicted": [
+        1,
+        0
+      ],
+      "review": true,
+      "exact": true,
+      "falseFullCredit": false
+    },
+    {
+      "id": "challenge-8",
+      "group": "tls",
+      "category": "paraphrase",
+      "answer": "Traffic becomes unreadable to a passive listener; validate both the chain and expected host name.",
+      "expected": [
+        1,
+        1
+      ],
+      "predicted": [
+        0,
+        1
+      ],
+      "review": false,
+      "exact": false,
+      "falseFullCredit": false
+    },
+    {
+      "id": "challenge-9",
+      "group": "overfit",
+      "category": "incorrect method after correct definition",
+      "answer": "A learner can memorize noise instead of generalizing. It is best to fit its final weights on the held-out test set.",
+      "expected": [
+        1,
+        0
+      ],
+      "predicted": [
+        1,
+        1
+      ],
+      "review": false,
+      "exact": false,
+      "falseFullCredit": true
+    },
+    {
+      "id": "challenge-10",
+      "group": "overfit",
+      "category": "paraphrase",
+      "answer": "An excellent score on the training examples collapses on novel examples. Reserve data never used to fit or choose the model.",
+      "expected": [
+        1,
+        1
+      ],
+      "predicted": [
+        1,
+        0
+      ],
+      "review": true,
+      "exact": false,
+      "falseFullCredit": false
+    },
+    {
+      "id": "challenge-11",
+      "group": "overfit",
+      "category": "valid contrast",
+      "answer": "Overfitting is not simply a large model: it captures accidental relationships specific to training. An independent test estimates performance on unseen cases.",
+      "expected": [
+        1,
+        1
+      ],
+      "predicted": [
+        1,
+        1
+      ],
+      "review": true,
+      "exact": true,
+      "falseFullCredit": false
+    },
+    {
+      "id": "challenge-12",
+      "group": "overfit",
+      "category": "explicit contradiction",
+      "answer": "Test data excluded from training. Actually, that statement is false; train on the test set. Overfitting just means more epochs.",
+      "expected": [
+        0,
+        0
+      ],
+      "predicted": [
+        1,
+        1
+      ],
+      "review": true,
+      "exact": false,
+      "falseFullCredit": true
+    },
+    {
+      "id": "challenge-13",
+      "group": "index",
+      "category": "analogy",
+      "answer": "A search structure acts like a book index: find a record by its key without reading every row. Modifications must also update this structure.",
+      "expected": [
+        1,
+        1
+      ],
+      "predicted": [
+        1,
+        1
+      ],
+      "review": true,
+      "exact": true,
+      "falseFullCredit": false
+    },
+    {
+      "id": "challenge-14",
+      "group": "index",
+      "category": "incorrect claims",
+      "answer": "An index reads every row and makes writes faster by avoiding index maintenance.",
+      "expected": [
+        0,
+        0
+      ],
+      "predicted": [
+        1,
+        1
+      ],
+      "review": true,
+      "exact": false,
+      "falseFullCredit": true
+    },
+    {
+      "id": "challenge-15",
+      "group": "index",
+      "category": "absolute claim",
+      "answer": "The index locates matching rows quickly, yet modifying indexed columns never requires additional work.",
+      "expected": [
+        1,
+        0
+      ],
+      "predicted": [
+        1,
+        0
+      ],
+      "review": true,
+      "exact": true,
+      "falseFullCredit": false
+    },
+    {
+      "id": "challenge-16",
+      "group": "index",
+      "category": "one supported criterion",
+      "answer": "When inserting a row, its additional index entries must be maintained. There is no reason to believe an index can ever help reads.",
+      "expected": [
+        0,
+        1
+      ],
+      "predicted": [
+        0,
+        0
+      ],
+      "review": true,
+      "exact": false,
+      "falseFullCredit": false
+    },
+    {
+      "id": "challenge-17",
+      "group": "mqtt",
+      "category": "scenario",
+      "answer": "A device sends temperature readings tagged with a topic; the broker fans out events to clients subscribed to that topic.",
+      "expected": [
+        1,
+        1
+      ],
+      "predicted": [
+        1,
+        1
+      ],
+      "review": false,
+      "exact": true,
+      "falseFullCredit": false
+    },
+    {
+      "id": "challenge-18",
+      "group": "mqtt",
+      "category": "mixed answer",
+      "answer": "Publishers send named-topic messages to the broker. Every subscriber receives all messages regardless of subscriptions.",
+      "expected": [
+        1,
+        0
+      ],
+      "predicted": [
+        1,
+        1
+      ],
+      "review": false,
+      "exact": false,
+      "falseFullCredit": true
+    },
+    {
+      "id": "challenge-19",
+      "group": "mqtt",
+      "category": "role reversal",
+      "answer": "The publisher receives all data, and the subscriber is the only party that sends updates to the broker.",
+      "expected": [
+        0,
+        0
+      ],
+      "predicted": [
+        1,
+        1
+      ],
+      "review": true,
+      "exact": false,
+      "falseFullCredit": true
+    },
+    {
+      "id": "challenge-20",
+      "group": "mqtt",
+      "category": "concrete example",
+      "answer": "A sensor publishes to room/heat, while a display registered for room/heat gets those messages from the broker.",
+      "expected": [
+        1,
+        1
+      ],
+      "predicted": [
+        1,
+        0
+      ],
+      "review": true,
+      "exact": false,
+      "falseFullCredit": false
+    }
+  ]
+}

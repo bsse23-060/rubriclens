@@ -1,0 +1,254 @@
+{
+  "version": "1.0.0",
+  "datasetSHA256": "a394649e298890643d997d0f81aedbf75cbb8a180d81db5925e6ed06cf546451",
+  "train": {
+    "questions": 12,
+    "answers": 108,
+    "criteria": 216,
+    "ids": [
+      "dns",
+      "tcp",
+      "subnet",
+      "cache",
+      "database",
+      "transaction",
+      "testing",
+      "deadlock",
+      "http",
+      "hashing",
+      "polling",
+      "version"
+    ]
+  },
+  "test": {
+    "questions": 5,
+    "answers": 45,
+    "criteria": 90,
+    "ids": [
+      "normalization",
+      "tls",
+      "overfit",
+      "index",
+      "mqtt"
+    ]
+  },
+  "baseline": {
+    "description": "Best rubric alias weighted-token coverage >= 0.65; no learned parameters or negation rule.",
+    "tp": 25,
+    "tn": 38,
+    "fp": 12,
+    "fn": 15,
+    "n": 90,
+    "accuracy": 0.7,
+    "precision": 0.6756756756756757,
+    "recall": 0.625,
+    "f1": 0.6493506493506493,
+    "balancedAccuracy": 0.6925
+  },
+  "learned": {
+    "description": "Logistic threshold 0.50, before abstention; no confidence calibration.",
+    "tp": 32,
+    "tn": 42,
+    "fp": 8,
+    "fn": 8,
+    "n": 90,
+    "accuracy": 0.8222222222222222,
+    "precision": 0.8,
+    "recall": 0.8,
+    "f1": 0.8000000000000002,
+    "balancedAccuracy": 0.8200000000000001
+  },
+  "selective": {
+    "tp": 24,
+    "tn": 30,
+    "fp": 3,
+    "fn": 2,
+    "n": 59,
+    "accuracy": 0.9152542372881356,
+    "precision": 0.8888888888888888,
+    "recall": 0.9230769230769231,
+    "f1": 0.9056603773584906,
+    "balancedAccuracy": 0.916083916083916,
+    "coverage": 0.6555555555555556,
+    "acceptedAnswers": 26,
+    "reviewAnswers": 19,
+    "answerCoverage": 0.5777777777777777,
+    "exactAcceptedAnswers": 22,
+    "acceptedAnswerExactMatch": 0.8461538461538461,
+    "acceptedFalseFullCreditAnswers": 2
+  },
+  "perQuestion": [
+    {
+      "id": "normalization",
+      "domain": "Databases",
+      "question": "Why normalize a relational database, and what tradeoff can arise?",
+      "answers": 9,
+      "review": 3,
+      "exact": 7,
+      "acceptedFalseFullCredit": 0,
+      "baseline": {
+        "tp": 6,
+        "tn": 8,
+        "fp": 2,
+        "fn": 2,
+        "n": 18,
+        "accuracy": 0.7777777777777778,
+        "precision": 0.75,
+        "recall": 0.75,
+        "f1": 0.75,
+        "balancedAccuracy": 0.775
+      },
+      "learned": {
+        "tp": 7,
+        "tn": 9,
+        "fp": 1,
+        "fn": 1,
+        "n": 18,
+        "accuracy": 0.8888888888888888,
+        "precision": 0.875,
+        "recall": 0.875,
+        "f1": 0.875,
+        "balancedAccuracy": 0.8875
+      }
+    },
+    {
+      "id": "tls",
+      "domain": "Security fundamentals",
+      "question": "What does TLS encryption protect, and what does certificate validation establish?",
+      "answers": 9,
+      "review": 5,
+      "exact": 7,
+      "acceptedFalseFullCredit": 0,
+      "baseline": {
+        "tp": 4,
+        "tn": 8,
+        "fp": 2,
+        "fn": 4,
+        "n": 18,
+        "accuracy": 0.6666666666666666,
+        "precision": 0.6666666666666666,
+        "recall": 0.5,
+        "f1": 0.5714285714285715,
+        "balancedAccuracy": 0.65
+      },
+      "learned": {
+        "tp": 6,
+        "tn": 9,
+        "fp": 1,
+        "fn": 2,
+        "n": 18,
+        "accuracy": 0.8333333333333334,
+        "precision": 0.8571428571428571,
+        "recall": 0.75,
+        "f1": 0.7999999999999999,
+        "balancedAccuracy": 0.825
+      }
+    },
+    {
+      "id": "overfit",
+      "domain": "Machine learning",
+      "question": "What is overfitting, and why keep a held-out test set?",
+      "answers": 9,
+      "review": 2,
+      "exact": 6,
+      "acceptedFalseFullCredit": 1,
+      "baseline": {
+        "tp": 4,
+        "tn": 7,
+        "fp": 3,
+        "fn": 4,
+        "n": 18,
+        "accuracy": 0.6111111111111112,
+        "precision": 0.5714285714285714,
+        "recall": 0.5,
+        "f1": 0.5333333333333333,
+        "balancedAccuracy": 0.6
+      },
+      "learned": {
+        "tp": 7,
+        "tn": 7,
+        "fp": 3,
+        "fn": 1,
+        "n": 18,
+        "accuracy": 0.7777777777777778,
+        "precision": 0.7,
+        "recall": 0.875,
+        "f1": 0.7777777777777777,
+        "balancedAccuracy": 0.7875
+      }
+    },
+    {
+      "id": "index",
+      "domain": "Databases",
+      "question": "How can a database index help reads, and why can it slow writes?",
+      "answers": 9,
+      "review": 4,
+      "exact": 5,
+      "acceptedFalseFullCredit": 0,
+      "baseline": {
+        "tp": 5,
+        "tn": 9,
+        "fp": 1,
+        "fn": 3,
+        "n": 18,
+        "accuracy": 0.7777777777777778,
+        "precision": 0.8333333333333334,
+        "recall": 0.625,
+        "f1": 0.7142857142857143,
+        "balancedAccuracy": 0.7625
+      },
+      "learned": {
+        "tp": 4,
+        "tn": 10,
+        "fp": 0,
+        "fn": 4,
+        "n": 18,
+        "accuracy": 0.7777777777777778,
+        "precision": 1,
+        "recall": 0.5,
+        "f1": 0.6666666666666666,
+        "balancedAccuracy": 0.75
+      }
+    },
+    {
+      "id": "mqtt",
+      "domain": "Embedded systems",
+      "question": "What are the roles of a publisher and a subscriber in MQTT?",
+      "answers": 9,
+      "review": 5,
+      "exact": 6,
+      "acceptedFalseFullCredit": 1,
+      "baseline": {
+        "tp": 6,
+        "tn": 6,
+        "fp": 4,
+        "fn": 2,
+        "n": 18,
+        "accuracy": 0.6666666666666666,
+        "precision": 0.6,
+        "recall": 0.75,
+        "f1": 0.6666666666666665,
+        "balancedAccuracy": 0.675
+      },
+      "learned": {
+        "tp": 8,
+        "tn": 7,
+        "fp": 3,
+        "fn": 0,
+        "n": 18,
+        "accuracy": 0.8333333333333334,
+        "precision": 0.7272727272727273,
+        "recall": 1,
+        "f1": 0.8421052631578948,
+        "balancedAccuracy": 0.85
+      }
+    }
+  ],
+  "limitations": [
+    "Synthetic questions and labels, authored with AI assistance. No real student samples or independent human adjudication.",
+    "Held-out groups are unseen questions, but share domain vocabulary and authored templates.",
+    "Lexical features can be gamed by copied keywords and fail on novel paraphrases or nuanced contradictions.",
+    "Review flags are heuristics; model scores are not calibrated probabilities of correctness.",
+    "Do not use for consequential academic grading."
+  ]
+}

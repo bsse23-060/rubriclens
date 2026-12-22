@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101a27">
+<meta name="description" content="RubricLens: explainable criterion-level support scoring and source retrieval, with a reproducible synthetic benchmark.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>RubricLens — Review the reasoning.</title>
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<a href="#workspace" class="skip">Skip to workspace</a>
+<header class="header">
+ <div class="wrap topbar">
+  <a class="brand" href="#top" aria-label="RubricLens home"><img src="./assets/favicon.svg" alt="" width="34" height="34"><span>Rubric<span class="accent">Lens</span><small>APPLIED NLP · MODEL AUDIT</small></span></a>
+  <nav aria-label="Main"><a href="#workspace">Workspace</a><a href="#benchmark">Benchmark</a><a href="#method">Method</a></nav>
+  <span class="local"><span></span> In-browser inference</span>
+ </div>
+</header>
+<main class="wrap" id="top">
+ <section class="hero">
+  <div><div class="eyebrow"><span class="pill">v1.0</span> EXPLAINABLE ASSESSMENT LAB</div><h1>Review the <em>reasoning.</em><br>Not just the score.</h1><p>Evaluate short-answer support against a rubric, retrieve relevant source passages, and see exactly why a model recommends human review.</p><a class="button primary" href="#workspace">Try the workspace <span aria-hidden="true">↘</span></a></div>
+  <div class="hero-card">
+   <div class="hero-label"><span class="dot"></span> Reproducible experiment <span class="badge">SYNTHETIC</span></div>
+   <div class="hero-number" id="hero-accuracy">--</div><div class="muted">Held-out criterion accuracy · before review</div>
+   <div class="hero-compare"><div><small>LEXICAL BASELINE</small><strong id="hero-baseline">--</strong></div><div><small>CHALLENGE ACCURACY</small><strong id="hero-n">--</strong></div></div>
+   <p>Question-group holdout plus a separate stress audit. These describe synthetic examples, not real student performance.</p>
+  </div>
+ </section>
+ <section class="workspace" id="workspace">
+  <div class="section-heading"><div><div class="eyebrow">01 / WORKSPACE</div><h2>Assessment studio</h2><p>Select a synthetic example or load your own reference notes.</p></div><button id="reset-demo" class="button secondary" type="button">Reset demo</button></div>
+  <div class="layout">
+   <div class="panel input-panel">
+    <div class="panel-heading"><div><span class="step">01</span><h3>Prepare an assessment</h3></div><span class="badge">PRIVATE · LOCAL</span></div>
+    <div class="field"><label for="question-picker">Sample question</label><select id="question-picker"><option>Loading examples…</option></select><span class="help" id="sample-domain"></span></div>
+    <div class="field"><label for="answer-picker">Sample answer</label><select id="answer-picker" disabled><option>Choose a question first</option></select></div>
+    <div class="field"><label for="question">Question</label><textarea id="question" rows="2" maxlength="4000" placeholder="Enter the short-answer question"></textarea></div>
+    <div class="field"><div class="labelrow"><label for="source">Reference notes</label><label class="upload" for="source-file">↑ Upload .txt / .md</label><input type="file" accept=".txt,.md,text/plain,text/markdown" id="source-file" class="sr-only"></div><textarea id="source" rows="4" maxlength="20000" placeholder="Paste reference material here"></textarea><span class="help">Text only, up to 20,000 characters. Reference passages stay on this device.</span></div>
+    <div class="field"><label for="rubric">Rubric criteria</label><textarea id="rubric" rows="4" maxlength="8000" placeholder="Criterion | reference phrase | optional paraphrase"></textarea><span class="help">One point per line (1–8 criteria). Separate optional equivalent reference phrases with <code>|</code>.</span></div>
+    <div class="field"><label for="answer">Student answer</label><textarea id="answer" rows="4" maxlength="6000" placeholder="Try a concise paraphrase, a partial answer or a contradiction."></textarea><span class="help labelrow"><span id="char-count">0 / 6000 characters</span><span>Use synthetic or anonymised text.</span></span></div>
+    <div class="actions"><button class="button primary" id="evaluate" type="button" disabled>Evaluate answer <span aria-hidden="true">→</span></button><button class="button secondary" id="clear-answer" type="button">Clear answer</button></div>
+    <p class="error" id="error" role="alert"></p>
+   </div>
+   <div class="panel results-panel">
+    <div class="panel-heading"><div><span class="step">02</span><h3>Review the assessment</h3></div><span id="review-badge" class="badge">READY</span></div>
+    <div id="status" class="help" role="status" aria-live="polite">Loading the fitted model…</div>
+    <div id="score-card" class="score-card">
+      <div><div class="eyebrow" id="score-label">SUGGESTED POINTS</div><div class="score"><strong id="score-number">—</strong><span id="score-total"> / —</span></div><p id="score-message">Run the evaluator to see criterion-level results.</p></div>
+      <div class="score-icon" id="score-icon" aria-hidden="true">◎</div>
+    </div>
+    <div class="warning" role="note"><strong>Reviewer in control.</strong> A model score measures lexical support, not true correctness. Retrieved passages are reference excerpts, not proof of what a student knows.</div>
+    <div id="criteria-results" class="criteria-list"></div>
+    <div id="comparison" class="comparison" hidden><strong>Synthetic label check</strong><p id="comparison-text"></p></div>
+    <div class="actions export"><button id="download" class="button secondary" type="button" disabled>↓ Export report</button><button id="compare" class="button secondary" type="button" disabled>Compare example labels</button></div>
+   </div>
+  </div>
+ </section>
+ <section id="benchmark" class="benchmark">
+  <div class="section-heading"><div><div class="eyebrow">02 / EVALUATION</div><h2>Honest model evaluation</h2><p>Compare an untrained lexical rule with learned scoring. Measure review coverage, not accuracy alone.</p></div><span class="badge">GROUPED HOLDOUT</span></div>
+  <div class="metrics" id="metric-cards" aria-label="Benchmark summary"></div>
+  <div class="benchmark-grid">
+   <div class="panel inset"><div class="panel-heading"><div><span class="step">A</span><h3>Baseline vs learned</h3></div></div><div id="bars"></div></div>
+   <div class="panel inset"><div class="panel-heading"><div><span class="step">B</span><h3>Accepted vs review</h3></div></div><div id="review-chart"></div><p class="muted" id="review-detail"></p></div>
+  </div>
+  <div class="panel inset details-table"><div class="panel-heading"><div><span class="step">C</span><h3>Results by unseen question</h3></div><span class="badge">TEST ONLY</span></div><div class="table-scroll"><table><thead><tr><th scope="col">Question group</th><th scope="col">Baseline accuracy</th><th scope="col">Learned accuracy</th><th scope="col">Answers sent to review</th></tr></thead><tbody id="group-table"></tbody></table></div><p id="limits" class="muted"></p><a href="./data/results.json" class="text-link">Raw benchmark JSON ↗</a></div>
+  <div class="panel inset stress-panel"><div class="panel-heading"><div><span class="step">D</span><h3>Stress audit: where the model fails</h3></div><span class="badge review">FROZEN MODEL</span></div><p class="muted">Additional examples test low-overlap paraphrases, keyword traps, correct negation and misleading contradictions. They were written after fitting the model and were not used to tune it.</p><div class="stress-metrics" id="stress-metrics"></div><div class="warning"><strong>Accuracy drops on these harder examples.</strong> A high score and absence of flags are not proof of correctness. Inspect an incorrect raw model suggestion below.</div><div class="table-scroll"><table><thead><tr><th scope="col">Failure type</th><th scope="col">Expected</th><th scope="col">Suggested</th><th scope="col">Review?</th><th scope="col">Explore</th></tr></thead><tbody id="stress-table"></tbody></table></div><p class="muted">The audit is illustrative, not an independent validation dataset. The model was kept fixed to preserve this evidence of its limitations.</p><a class="text-link" href="./data/audit.json">Raw stress-audit JSON ↗</a></div>
+ </section>
+ <section id="method">
+  <div class="section-heading"><div><div class="eyebrow">03 / METHOD</div><h2>Designed to be inspectable</h2><p>The same scoring engine runs in training, testing and the browser.</p></div></div>
+  <div class="method-grid">
+   <article class="panel method-card"><span class="method-num">01 · PARSE</span><h3>Rubric decomposition</h3><p>Every criterion receives a binary support suggestion. Reference phrase coverage, weighted token overlap, negation cues and answer length become features.</p></article>
+   <article class="panel method-card"><span class="method-num">02 · LEARN</span><h3>Logistic regression</h3><p>A regularised classifier is trained using question-group splits. The UI exposes feature contributions rather than hiding them behind one number.</p></article>
+   <article class="panel method-card"><span class="method-num">03 · RETRIEVE</span><h3>Reference retrieval</h3><p>BM25 ranks passages from the reference text you supply. Each excerpt has a passage ID and exact text for traceability.</p></article>
+   <article class="panel method-card"><span class="method-num">04 · ABSTAIN</span><h3>Human review</h3><p>Borderline model outputs, negation cues and missing source evidence trigger review. Synthetic labels and scores are not suitable for final grades.</p></article>
+  </div>
+ </section>
+</main>
+<footer class="wrap footer"><div><strong>RubricLens</strong> · Portfolio research prototype</div><p>No external API calls for answer scoring or source retrieval. Not a production grading system.</p><a href="#top">Back to top ↑</a></footer>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>
