@@ -23,6 +23,7 @@ This is an independent, AI-assisted portfolio prototype with an originally autho
 - Inspect review flags triggered by borderline scores, negation cues, or absent matching source passages. Add independent human decisions and rationales; a reviewer-selected total appears only after all criteria have been reviewed.
 - Compare synthetic gold labels and model suggestions, including **known stress-test failures**.
 - Export a structured JSON assessment report, with model version, dataset fingerprint, rubric, input, evidence and review reasons and separate reviewer decisions.
+- Resume a saved report locally: the same model version and benchmark are required; all model outputs and review completion totals are recomputed. Imported human decisions are unauthenticated notes, not verified grades.
 - Run the same engine offline in Node.js and the browser. Answer and source text are processed locally, not transmitted to a scoring service.
 
 > Human review is always required before any actual educational decision. Candidate points are not final grades. A reference passage is not proof of what a learner understands.

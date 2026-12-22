@@ -58,6 +58,16 @@ try {
  const downloading=page.waitForEvent('download');await page.getByRole('button',{name:'Export report'}).click();
  const download=await downloading,filename=await download.path(),report=JSON.parse(await fs.readFile(filename,'utf8'));
  assert.equal(report.schema,'rubriclens.report.v1');assert.equal(report.requiresReview,true);assert.equal(report.rows.length,2);assert.equal(report.humanReview.status,'reviewer-completed');assert.equal(report.humanReview.reviewerSelectedTotal,1);assert.equal(report.humanReview.items[1].rationale,'The second statement incorrectly claims no expiration.');
+ // Restore only inputs/decisions; a forged total must never be accepted.
+ report.suggestedPoints=99;report.humanReview.reviewerSelectedTotal=99;
+ await page.locator('#report-file').setInputFiles({name:'review.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(report))});
+ await page.getByText('Report restored locally.',{exact:false}).waitFor();
+ assert.equal(await page.getByLabel('Question',{exact:true}).inputValue(),'What does a cache do?');
+ assert.match(await page.locator('#review-message').textContent(),/Reviewer-selected total: 1 \/ 2/);
+ assert.notEqual(await page.locator('#score-number').textContent(),'99');
+ report.modelVersion='mismatched';await page.locator('#report-file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(report))});
+ await page.getByText('Report belongs to a different model',{exact:false}).waitFor();
+ assert.match(await page.locator('#review-message').textContent(),/Reviewer-selected total: 1 \/ 2/);
  await page.getByRole('button',{name:'Clear answer'}).click();
  await page.getByRole('button',{name:'Evaluate answer'}).click();
  assert.equal(await page.locator('#score-number').textContent(),'0');

@@ -139,3 +139,5 @@ td:nth-child(3){color:var(--green2);font-weight:750}
 .stress-panel{margin-top:14px}.stress-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}.audit-button{min-height:32px;padding:5px 10px;font-size:11px}.stress-panel td:first-child{max-width:unset}.stress-panel td:nth-child(3){color:var(--amber)}@media(max-width:880px){.stress-metrics{grid-template-columns:repeat(2,1fr)}}
 
 .candidate-feedback{border-top:1px solid #29414f;padding-top:9px;margin:10px 0}.reviewer{background:#0e1c27;border:1px solid #334d5b;border-radius:9px;padding:10px;margin-top:10px}.reviewer-title{display:block;color:var(--green2);font-size:12px;margin-bottom:7px}.reviewer select{margin-bottom:7px}.human-summary{background:#1e3539;border:1px solid #436b66;padding:12px;border-radius:10px;margin-top:13px;font-size:13px}.human-summary strong{color:var(--green2)}.human-summary p{margin:4px 0;color:var(--sub)}
+
+#report-file:focus-visible + button, .actions:focus-within #import-report-label{outline:2px solid currentColor;outline-offset:3px}#import-report-label{cursor:pointer}#import-status{overflow-wrap:anywhere}

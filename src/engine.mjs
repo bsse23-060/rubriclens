@@ -123,6 +123,22 @@ export function assess({answer,criteria,source='',model}) {
   return {suggestedPoints:rows.reduce((s,r)=>s+r.suggestion,0),maxPoints:rows.length,requiresReview:rows.some(r=>r.decision==='review'),empty,rows,
     warning:'Candidate scoring only; confirm meaning and evidence with a human reviewer. Model scores are not calibrated probabilities of correctness.'};
 }
+// Import only original inputs and human-entered review fields. Saved model
+// predictions, derived totals and completion flags are never trusted.
+export function parseReviewReport(text,model){
+ if(typeof text!=='string'||text.length>500000)throw Error('Choose a report under 500 KB.');
+ let report;try{report=JSON.parse(text)}catch{throw Error('Invalid report JSON.')}
+ if(report?.schema!=='rubriclens.report.v1')throw Error('Unsupported report format.');
+ if(report.modelVersion!==model.version||report.datasetSHA256!==model.datasetSHA256)throw Error('Report belongs to a different model or benchmark.');
+ const validText=(value,max)=>typeof value==='string'&&value.length<=max;
+ const phrase=value=>validText(value,8000)&&value.trim()===value&&value.length>0&&!/[|\r\n]/.test(value);
+ const {question,answer,source,criteria}=report;
+ if(!validText(question,4000)||!question.trim()||!validText(answer,6000)||!validText(source,20000)||!Array.isArray(criteria)||criteria.length<1||criteria.length>8||!criteria.every(c=>c&&phrase(c.label)&&Array.isArray(c.aliases)&&c.aliases.every(phrase)))throw Error('Invalid assessment inputs.');
+ if(criteria.map(c=>[c.label,...c.aliases].join(' | ')).join('\n').length>8000)throw Error('Rubric exceeds the supported length.');
+ const items=report.humanReview?.items;
+ if(!Array.isArray(items)||items.length!==criteria.length||!items.every((r,i)=>r&&r.criterionIndex===i+1&&[null,0,1].includes(r.points)&&validText(r.rationale,400)))throw Error('Invalid reviewer decisions.');
+ return {question,answer,source,criteria:criteria.map(c=>({label:c.label,aliases:[...c.aliases]})),items:items.map(r=>({criterionIndex:r.criterionIndex,points:r.points,rationale:r.rationale,complete:false}))};
+}
 export function classificationMetrics(expected,predicted) {
   const counts={tp:0,tn:0,fp:0,fn:0};for(let i=0;i<expected.length;i++){
     counts[expected[i]===1?(predicted[i]===1?'tp':'fn'):(predicted[i]===1?'fp':'tn')]++;

@@ -30,7 +30,7 @@
   </div>
  </section>
  <section class="workspace" id="workspace">
-  <div class="section-heading"><div><div class="eyebrow">01 / WORKSPACE</div><h2>Assessment studio</h2><p>Select a synthetic example or load your own reference notes.</p></div><button id="reset-demo" class="button secondary" type="button">Reset demo</button></div>
+  <div class="section-heading"><div><div class="eyebrow">01 / WORKSPACE</div><h2>Assessment studio</h2><p>Select a synthetic example or load your own reference notes.</p></div><div class="actions"><label class="button secondary" for="report-file" id="import-report-label">Resume saved report</label><input type="file" accept=".json,application/json" id="report-file" class="sr-only" aria-describedby="import-status"><button id="reset-demo" class="button secondary" type="button">Reset demo</button></div></div>
   <div class="layout">
    <div class="panel input-panel">
     <div class="panel-heading"><div><span class="step">01</span><h3>Prepare an assessment</h3></div><span class="badge">PRIVATE · LOCAL</span></div>
@@ -41,7 +41,7 @@
     <div class="field"><label for="rubric">Rubric criteria</label><textarea id="rubric" rows="4" maxlength="8000" placeholder="Criterion | reference phrase | optional paraphrase"></textarea><span class="help">One point per line (1–8 criteria). Separate optional equivalent reference phrases with <code>|</code>.</span></div>
     <div class="field"><label for="answer">Student answer</label><textarea id="answer" rows="4" maxlength="6000" placeholder="Try a concise paraphrase, a partial answer or a contradiction."></textarea><span class="help labelrow"><span id="char-count">0 / 6000 characters</span><span>Use synthetic or anonymised text.</span></span></div>
     <div class="actions"><button class="button primary" id="evaluate" type="button" disabled>Evaluate answer <span aria-hidden="true">→</span></button><button class="button secondary" id="clear-answer" type="button">Clear answer</button></div>
-    <p class="error" id="error" role="alert"></p>
+    <p class="help" id="import-status" role="status"></p><p class="error" id="error" role="alert"></p>
    </div>
    <div class="panel results-panel">
     <div class="panel-heading"><div><span class="step">02</span><h3>Review the assessment</h3></div><span id="review-badge" class="badge">READY</span></div>

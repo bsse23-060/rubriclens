@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import {tokenize,fitIDF,criterionFeatures,trainLogistic,probability,chunkSource,retrieve,assess,classificationMetrics} from '../src/engine.mjs';
+import {tokenize,fitIDF,criterionFeatures,trainLogistic,probability,chunkSource,retrieve,assess,classificationMetrics,parseReviewReport} from '../src/engine.mjs';
 const raw=fs.readFileSync(new URL('../data/benchmark.json',import.meta.url),'utf8'), data=JSON.parse(raw);
 const model=JSON.parse(fs.readFileSync(new URL('../data/model.json',import.meta.url),'utf8'));
 const results=JSON.parse(fs.readFileSync(new URL('../data/results.json',import.meta.url),'utf8'));
@@ -67,3 +67,7 @@ test('prototype-like tokens do not pollute IDF or scores',()=>{
  assert.equal(Object.getPrototypeOf(d),Object.prototype);
  assert.ok(criterionFeatures('constructor', {label:'constructor',aliases:[]},d).vector.every(Number.isFinite));
 });
+
+const reportFixture=()=>({schema:'rubriclens.report.v1',modelVersion:model.version,datasetSHA256:model.datasetSHA256,question:'DNS?',answer:'TTL bounds cache lifetime',source:'DNS TTL',criteria:[{label:'TTL',aliases:['cache lifetime']}],suggestedPoints:999,humanReview:{reviewerSelectedTotal:99,items:[{criterionIndex:1,points:1,rationale:'Check source',complete:true}]}});
+test('report import ignores derived totals and model predictions',()=>{const r=parseReviewReport(JSON.stringify(reportFixture()),model);assert.equal(r.items[0].complete,false);assert.equal(r.items[0].rationale,'Check source');assert.equal(r.suggestedPoints,undefined);assert.equal(r.humanReview,undefined);});
+test('report import rejects mismatched versions and invalid inputs or choices',()=>{for(const alter of [r=>r.modelVersion='unknown',r=>r.datasetSHA256='invalid',r=>r.criteria=[{label:'one | two',aliases:[]}],r=>r.humanReview.items[0].points=2,r=>r.humanReview.items[0].criterionIndex=2,r=>r.answer='x'.repeat(6001)]){const r=reportFixture();alter(r);assert.throws(()=>parseReviewReport(JSON.stringify(r),model));}assert.throws(()=>parseReviewReport('bad json',model));});

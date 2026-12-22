@@ -1,4 +1,4 @@
-import { assess } from './src/engine.mjs';
+import { assess, parseReviewReport } from './src/engine.mjs';
 const $=id=>document.getElementById(id);
 const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const pct=x=>(x*100).toFixed(1)+'%';
@@ -20,7 +20,7 @@ function parseCriteria(s){
  return rows;
 }
 function invalidate(){
- last=null;$('human-summary').hidden=true;$('export-note').hidden=true;$('download').disabled=true;$('compare').disabled=true;$('comparison').hidden=true;
+ last=null;$('import-status').textContent='';$('human-summary').hidden=true;$('export-note').hidden=true;$('download').disabled=true;$('compare').disabled=true;$('comparison').hidden=true;
  $('score-number').textContent='—';$('score-total').textContent=' / —';$('score-message').textContent='Inputs changed. Evaluate to refresh the results.';
  $('score-label').textContent='SUGGESTED POINTS';$('review-badge').textContent='READY';$('review-badge').className='badge';
  $('score-icon').textContent='◎';$('criteria-results').replaceChildren();
@@ -147,6 +147,25 @@ $('source-file').addEventListener('change',async e=>{
   const txt=await file.text();if(txt.length>20000)throw Error('Reference text must be at most 20,000 characters.');
   $('source').value=txt;invalidate();$('error').textContent='';
  }catch(err){$('error').textContent=err.message;}finally{e.target.value='';}
+});
+$('report-file').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  if(!appReady)throw Error('Wait for the local model to finish loading.');
+  if(file.size>500000)throw Error('Choose a report under 500 KB.');
+  const imported=parseReviewReport(await file.text(),model);
+  $('question-picker').value='custom';loadQuestion('custom');
+  $('question').value=imported.question;$('answer').value=imported.answer;
+  $('source').value=imported.source;$('rubric').value=criteriaText(imported.criteria);
+  invalidate();evaluate();
+  if(!last)throw Error('Could not recompute the imported assessment.');
+  last.humanReview.items=imported.items;
+  last.humanReview.importedDecisions=true;
+  for(const item of imported.items){$('review-choice-'+item.criterionIndex).value=item.points===null?'':String(item.points);$('review-note-'+item.criterionIndex).value=item.rationale;}
+  updateHumanReview();
+  $('sample-domain').textContent='Imported report - model recomputed';
+  $('import-status').textContent='Report restored locally. Reviewer notes came from the file; verify them before relying on any total.';
+ }catch(err){$('import-status').textContent=err.message;}finally{e.target.value='';}
 });
 async function main(){
  try{
