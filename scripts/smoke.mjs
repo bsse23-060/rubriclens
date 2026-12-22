@@ -49,9 +49,15 @@ try {
  await page.getByText('Evaluation finished locally',{exact:false}).waitFor();
  assert.match(await page.locator('#review-badge').textContent(),/REVIEW/);
  assert.ok(await page.locator('.evidence').count()>0);
+ await page.getByLabel('Decision for criterion 1').selectOption('1');
+ await page.getByLabel('Decision for criterion 2').selectOption('0');
+ assert.match(await page.locator('#review-message').textContent(),/No reviewed total/);
+ await page.getByLabel('Rationale for criterion 1').fill('The first criterion is stated correctly.');
+ await page.getByLabel('Rationale for criterion 2').fill('The second statement incorrectly claims no expiration.');
+ assert.match(await page.locator('#review-message').textContent(),/Reviewer-selected total: 1 \/ 2/);
  const downloading=page.waitForEvent('download');await page.getByRole('button',{name:'Export report'}).click();
  const download=await downloading,filename=await download.path(),report=JSON.parse(await fs.readFile(filename,'utf8'));
- assert.equal(report.schema,'rubriclens.report.v1');assert.equal(report.requiresReview,true);assert.equal(report.rows.length,2);
+ assert.equal(report.schema,'rubriclens.report.v1');assert.equal(report.requiresReview,true);assert.equal(report.rows.length,2);assert.equal(report.humanReview.status,'reviewer-completed');assert.equal(report.humanReview.reviewerSelectedTotal,1);assert.equal(report.humanReview.items[1].rationale,'The second statement incorrectly claims no expiration.');
  await page.getByRole('button',{name:'Clear answer'}).click();
  await page.getByRole('button',{name:'Evaluate answer'}).click();
  assert.equal(await page.locator('#score-number').textContent(),'0');
@@ -62,5 +68,5 @@ try {
  const fit=await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
  assert.equal(fit,true,'Mobile page must not overflow horizontally');
  if(process.env.CAPTURE==='1')await mobile.screenshot({path:path.join(root,'docs','mobile.png'),fullPage:true,animations:'disabled'});
- console.log('Browser smoke passed: default demo, synthetic labels, custom notes upload, review flags, report export, empty answer, desktop/mobile layout, no external requests.');
+ console.log('Browser smoke passed: default demo, synthetic labels, custom notes upload, review flags and rationale-gated reviewer decisions, report export, empty answer, desktop/mobile layout, no external requests.');
 }finally{if(browser)await browser.close();server.kill();}

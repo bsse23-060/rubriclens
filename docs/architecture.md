@@ -33,7 +33,7 @@ For nonblank answers, any of the following causes a criterion to require review:
 - no positive lexical retrieval overlap for the criterion;
 - a positive model suggestion without any matched rubric vocabulary.
 
-An answer is flagged if any criterion is flagged. A flagged score is still shown as a *candidate* so reviewers can inspect failures. A score outside the review band is not reliable certainty. The stress audit explicitly demonstrates incorrect unflagged full-credit suggestions. Neither this heuristic nor synthetic test accuracy authorizes automatic grading.
+An answer is flagged if any criterion is flagged. A flagged score is still shown as a *candidate* so reviewers can inspect failures. The human reviewer can explicitly select 0 or 1 for each criterion and record a rationale. A rationale is required when a criterion is flagged or the reviewer overrides the model. The reviewer-selected total is null until all criteria have been completed. Raw model outputs remain unchanged; reviewer choices and notes are stored separately in the export. A score outside the review band is not reliable certainty. The stress audit explicitly demonstrates incorrect unflagged full-credit suggestions. Neither this heuristic nor synthetic test accuracy authorizes automatic grading.
 
 ## Data lifecycle
 

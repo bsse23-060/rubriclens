@@ -20,7 +20,7 @@ function parseCriteria(s){
  return rows;
 }
 function invalidate(){
- last=null;$('download').disabled=true;$('compare').disabled=true;$('comparison').hidden=true;
+ last=null;$('human-summary').hidden=true;$('export-note').hidden=true;$('download').disabled=true;$('compare').disabled=true;$('comparison').hidden=true;
  $('score-number').textContent='—';$('score-total').textContent=' / —';$('score-message').textContent='Inputs changed. Evaluate to refresh the results.';
  $('score-label').textContent='SUGGESTED POINTS';$('review-badge').textContent='READY';$('review-badge').className='badge';
  $('score-icon').textContent='◎';$('criteria-results').replaceChildren();
@@ -52,6 +52,16 @@ function loadQuestion(id){
 function checkExampleMatch(){
  return activeQuestion&&activeExample&&$('question').value===activeQuestion.question&&$('source').value===activeQuestion.source&&$('rubric').value===criteriaText(activeQuestion.criteria)&&$('answer').value===activeExample.answer;
 }
+function updateHumanReview(){
+ if(!last)return;
+ const review=last.humanReview;
+ review.items=review.items.map(item=>{const row=last.rows[item.criterionIndex-1];const choice=item.points;const rationaleNeeded=choice!==null&&(row.decision==='review'||choice!==row.suggestion);return {...item,complete:choice!==null&&(!rationaleNeeded||item.rationale.trim().length>0)};});
+ review.reviewedCriteria=review.items.filter(item=>item.complete).length;review.maxCriteria=review.items.length;
+ review.status=review.reviewedCriteria===review.maxCriteria?'reviewer-completed':'incomplete';
+ review.reviewerSelectedTotal=review.status==='reviewer-completed'?review.items.reduce((sum,item)=>sum+item.points,0):null;
+ $('human-summary').hidden=false;$('review-count').textContent=review.reviewedCriteria+' / '+review.maxCriteria+' complete';
+ $('review-message').textContent=review.reviewerSelectedTotal===null?'No reviewed total yet. For flagged criteria or overrides, add a short rationale to complete the review.':'Reviewer-selected total: '+review.reviewerSelectedTotal+' / '+review.maxCriteria+' (separate from model suggestions).';
+}
 function showCriterion(row){
  const card=make('article',undefined,'criterion');
  const heading=make('div',undefined,'criterion-head');
@@ -69,7 +79,12 @@ function showCriterion(row){
  const detail=make('details');detail.append(make('summary','Inspect model features'));
  detail.append(make('p','Closest reference phrase: '+row.variant+'. Contributions are signed logit effects, not percentages.','help'));
  for(const feat of row.features){const f=make('div',undefined,'feature-row');f.append(make('span',feat.name),make('span',feat.value.toFixed(2)+' / '+plus(feat.contribution)));detail.append(f);}
- card.append(detail);return card;
+ card.append(detail);
+ const feedback=make('p',row.decision==='review'?'Candidate feedback: check whether the answer actually demonstrates this criterion before awarding credit.':row.suggestion?'Candidate feedback: the answer includes terms consistent with this criterion; verify the meaning.':'Candidate feedback: explain how your answer addresses this criterion, rather than just listing keywords.','help candidate-feedback');card.append(feedback);
+ const reviewer=make('div',undefined,'reviewer');reviewer.append(make('strong','Human review (optional)','reviewer-title'));
+ const select=make('select'),sid='review-choice-'+row.index;select.id=sid;const sl=make('label','Decision for criterion '+row.index);sl.htmlFor=sid;sl.className='sr-only';select.append(...[['','Not reviewed'],['1','Award 1 point'],['0','Award 0 points']].map(([value,label])=>{const o=make('option',label);o.value=value;return o;}));reviewer.append(sl,select);
+ const rid='review-note-'+row.index,rl=make('label','Rationale for criterion '+row.index),note=make('textarea');rl.htmlFor=rid;rl.className='sr-only';note.id=rid;note.rows=2;note.maxLength=400;note.placeholder='Reviewer rationale (required for flags or overrides)';reviewer.append(rl,note);
+ select.addEventListener('change',()=>{if(!last)return;last.humanReview.items[row.index-1].points=select.value===''?null:Number(select.value);updateHumanReview();});note.addEventListener('input',()=>{if(!last)return;last.humanReview.items[row.index-1].rationale=note.value;updateHumanReview();});card.append(reviewer);return card;
 }
 function evaluate(){
  $('error').textContent='';$('comparison').hidden=true;
@@ -78,7 +93,7 @@ function evaluate(){
   if(!question)throw Error('Enter a question before evaluating.');
   if(answer.length>6000||source.length>20000)throw Error('Input exceeds the supported length.');
   const assessment=assess({answer,criteria,source,model});
-  last={schema:'rubriclens.report.v1',modelVersion:model.version,datasetSHA256:model.datasetSHA256,question,answer,source,criteria,...assessment};
+  last={schema:'rubriclens.report.v1',modelVersion:model.version,datasetSHA256:model.datasetSHA256,question,answer,source,criteria,...assessment,humanReview:{status:'incomplete',reviewedCriteria:0,maxCriteria:assessment.rows.length,reviewerSelectedTotal:null,items:assessment.rows.map(r=>({criterionIndex:r.index,points:null,rationale:'',complete:false}))}};
   $('score-number').textContent=String(assessment.suggestedPoints);$('score-total').textContent=' / '+assessment.maxPoints;
   $('score-message').textContent=assessment.empty?'Blank answer; zero candidate points.':assessment.requiresReview?'Provisional only. Review the flagged criteria.':'No heuristic flags; a human should still check meaning.';
   $('review-badge').textContent=assessment.requiresReview?'REVIEW':'SUGGESTION';
@@ -86,7 +101,7 @@ function evaluate(){
   $('score-icon').textContent=assessment.requiresReview?'!':'✓';
   $('criteria-results').replaceChildren(...assessment.rows.map(showCriterion));
   $('status').textContent='Evaluation finished locally · '+assessment.rows.length+' criteria · model v'+model.version;
-  $('download').disabled=false;$('compare').disabled=!checkExampleMatch();
+  updateHumanReview();$('export-note').hidden=false;$('download').disabled=false;$('compare').disabled=!checkExampleMatch();
  }catch(err){invalidate();$('error').textContent=err.message??'Evaluation failed.';}
 }
 function compareLabels(){

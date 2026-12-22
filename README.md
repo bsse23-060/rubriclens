@@ -20,9 +20,9 @@ This is an independent, AI-assisted portfolio prototype with an originally autho
 
 - Use seventeen built-in question groups across computing domains, or enter a custom question, plaintext/Markdown reference notes, a rubric, and an answer.
 - Review candidate criterion points (0/1), matched tokens, model scores, signed feature contributions, and exact source passages ranked with BM25.
-- Inspect review flags triggered by borderline scores, negation cues, or absent matching source passages.
+- Inspect review flags triggered by borderline scores, negation cues, or absent matching source passages. Add independent human decisions and rationales; a reviewer-selected total appears only after all criteria have been reviewed.
 - Compare synthetic gold labels and model suggestions, including **known stress-test failures**.
-- Export a structured JSON assessment report, with model version, dataset fingerprint, rubric, input, evidence and review reasons.
+- Export a structured JSON assessment report, with model version, dataset fingerprint, rubric, input, evidence and review reasons and separate reviewer decisions.
 - Run the same engine offline in Node.js and the browser. Answer and source text are processed locally, not transmitted to a scoring service.
 
 > Human review is always required before any actual educational decision. Candidate points are not final grades. A reference passage is not proof of what a learner understands.
@@ -90,7 +90,7 @@ npm run smoke        # headless desktop/mobile functional test
 
 If Google Chrome is installed, use it instead of downloading Chromium: set `PLAYWRIGHT_CHANNEL=chrome` in your shell before running the smoke test. Set `CAPTURE=1` to regenerate the screenshots.
 
-The integration test exercises real UI controls (example selection, rubric parsing, source-file upload, review flags, known failure exploration, report download, blank answers and mobile viewport). It verifies that evaluation does not issue external network requests. CI retrains the model, regenerates metrics, checks unit and browser tests, and verifies the committed artifacts against fresh results.
+The integration test exercises real UI controls (example selection, rubric parsing, source-file upload, review flags, known failure exploration, rationale-gated reviewer decisions, report download, blank answers and mobile viewport). It verifies that evaluation does not issue external network requests. CI retrains the model, regenerates metrics, checks unit and browser tests, and verifies the committed artifacts against fresh results.
 
 ## Repository structure
 
