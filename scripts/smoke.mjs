@@ -56,6 +56,10 @@ try {
  await page.getByLabel('Rationale for criterion 1').fill('The first criterion is stated correctly.');
  await page.getByLabel('Rationale for criterion 2').fill('The second statement incorrectly claims no expiration.');
  assert.match(await page.locator('#review-message').textContent(),/Reviewer-selected total: 1 \/ 2/);
+ // Repeated evaluation of identical inputs is idempotent and must not erase reviewer decisions.
+ await page.getByRole('button',{name:'Evaluate answer'}).click();
+ assert.match(await page.locator('#review-message').textContent(),/Reviewer-selected total: 1 \/ 2/);
+ assert.match(await page.locator('#status').textContent(),/human review preserved/);
  const downloading=page.waitForEvent('download');await page.getByRole('button',{name:'Export report'}).click();
  const download=await downloading,filename=await download.path(),report=JSON.parse(await fs.readFile(filename,'utf8'));
  assert.equal(report.schema,'rubriclens.report.v1');assert.equal(report.requiresReview,true);assert.equal(report.rows.length,2);assert.equal(report.humanReview.status,'reviewer-completed');assert.equal(report.humanReview.reviewerSelectedTotal,1);assert.equal(report.humanReview.items[1].rationale,'The second statement incorrectly claims no expiration.');
@@ -76,6 +80,10 @@ try {
  await page.getByLabel('Reference notes').fill('Newer source');
  await page.evaluate(()=>window.finishRead());
  assert.equal(await page.getByLabel('Reference notes').inputValue(),'Newer source');
+ await page.getByLabel('Rubric criteria').fill('| only alias');
+ await page.getByRole('button',{name:'Evaluate answer'}).click();
+ assert.match(await page.locator('#error').textContent(),/non-empty rubric criteria/);
+ await page.getByLabel('Rubric criteria').fill('Avoid repeated lookups | reduces repeated lookups\nCache expires | entries expire');
  await page.getByRole('button',{name:'Clear answer'}).click();
  await page.getByRole('button',{name:'Evaluate answer'}).click();
  assert.equal(await page.locator('#score-number').textContent(),'0');

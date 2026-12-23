@@ -15,7 +15,7 @@ const fetchJSON=async path=>{
 function criteriaText(criteria){return criteria.map(c=>[c.label,...c.aliases].join(' | ')).join('\n');}
 function parseCriteria(s){
  const rows=s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{
-  const [label,...aliases]=line.split('|').map(t=>t.trim()).filter(Boolean);return {label,aliases};
+  const [label,...aliases]=line.split('|').map(t=>t.trim());return {label,aliases:aliases.filter(Boolean)};
  });
  if(!rows.length||rows.length>8||rows.some(c=>!c.label))throw Error('Enter between one and eight non-empty rubric criteria, one per line.');
  return rows;
@@ -90,7 +90,9 @@ function showCriterion(row){
  select.addEventListener('change',()=>{if(!last)return;last.humanReview.items[row.index-1].points=select.value===''?null:Number(select.value);updateHumanReview();});note.addEventListener('input',()=>{if(!last)return;last.humanReview.items[row.index-1].rationale=note.value;updateHumanReview();});card.append(reviewer);return card;
 }
 function evaluate(){
- $('error').textContent='';$('comparison').hidden=true;
+ $('error').textContent='';
+ if(last){$('status').textContent='Evaluation unchanged; existing human review preserved.';return;}
+ $('comparison').hidden=true;
  try{
   const question=$('question').value.trim(),answer=$('answer').value,source=$('source').value,criteria=parseCriteria($('rubric').value);
   if(!question)throw Error('Enter a question before evaluating.');
