@@ -4,6 +4,7 @@ const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefi
 const pct=x=>(x*100).toFixed(1)+'%';
 const score=x=>x.toFixed(2);
 const plus=x=>(x>=0?'+':'')+x.toFixed(2);
+let revision=0,uploadSequence=0;
 let dataset,model,results,challenge,audit,last=null,activeQuestion=null,activeExample=null,appReady=false;
 const elements=['question','source','rubric','answer'].map($);
 const fetchJSON=async path=>{
@@ -20,6 +21,7 @@ function parseCriteria(s){
  return rows;
 }
 function invalidate(){
+ revision++;
  last=null;$('import-status').textContent='';$('human-summary').hidden=true;$('export-note').hidden=true;$('download').disabled=true;$('compare').disabled=true;$('comparison').hidden=true;
  $('score-number').textContent='—';$('score-total').textContent=' / —';$('score-message').textContent='Inputs changed. Evaluate to refresh the results.';
  $('score-label').textContent='SUGGESTED POINTS';$('review-badge').textContent='READY';$('review-badge').className='badge';
@@ -54,6 +56,7 @@ function checkExampleMatch(){
 }
 function updateHumanReview(){
  if(!last)return;
+ revision++;
  const review=last.humanReview;
  review.items=review.items.map(item=>{const row=last.rows[item.criterionIndex-1];const choice=item.points;const rationaleNeeded=choice!==null&&(row.decision==='review'||choice!==row.suggestion);return {...item,complete:choice!==null&&(!rationaleNeeded||item.rationale.trim().length>0)};});
  review.reviewedCriteria=review.items.filter(item=>item.complete).length;review.maxCriteria=review.items.length;
@@ -143,18 +146,21 @@ $('compare').addEventListener('click',compareLabels);
 $('download').addEventListener('click',download);
 $('source-file').addEventListener('change',async e=>{
  const file=e.target.files[0];if(!file)return;
+ const seq=++uploadSequence,started=revision;e.target.value='';
  try{
   if(!/\.(txt|md)$/i.test(file.name)||file.size>100000)throw Error('Choose a plain .txt or .md file below 100 KB.');
-  const txt=await file.text();if(txt.length>20000)throw Error('Reference text must be at most 20,000 characters.');
+  const txt=await file.text();if(seq!==uploadSequence||started!==revision)return;if(txt.length>20000)throw Error('Reference text must be at most 20,000 characters.');
   $('source').value=txt;invalidate();$('error').textContent='';
- }catch(err){$('error').textContent=err.message;}finally{e.target.value='';}
+ }catch(err){if(seq===uploadSequence&&started===revision)$('error').textContent=err.message;}
 });
 $('report-file').addEventListener('change',async e=>{
  const file=e.target.files[0];if(!file)return;
+ const seq=++uploadSequence,started=revision;e.target.value='';
  try{
   if(!appReady)throw Error('Wait for the local model to finish loading.');
   if(file.size>500000)throw Error('Choose a report under 500 KB.');
-  const imported=parseReviewReport(await file.text(),model);
+  const raw=await file.text();if(seq!==uploadSequence||started!==revision)return;
+  const imported=parseReviewReport(raw,model);
   $('question-picker').value='custom';loadQuestion('custom');
   $('question').value=imported.question;$('answer').value=imported.answer;
   $('source').value=imported.source;$('rubric').value=criteriaText(imported.criteria);
@@ -166,7 +172,7 @@ $('report-file').addEventListener('change',async e=>{
   updateHumanReview();
   $('sample-domain').textContent='Imported report - model recomputed';
   $('import-status').textContent='Report restored locally. Reviewer notes came from the file; verify them before relying on any total.';
- }catch(err){$('import-status').textContent=err.message;}finally{e.target.value='';}
+ }catch(err){if(seq===uploadSequence)$('import-status').textContent=err.message;}
 });
 async function main(){
  try{

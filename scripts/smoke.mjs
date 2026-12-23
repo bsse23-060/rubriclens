@@ -69,6 +69,13 @@ try {
  report.modelVersion='mismatched';await page.locator('#report-file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(report))});
  await page.getByText('Report belongs to a different model',{exact:false}).waitFor();
  assert.match(await page.locator('#review-message').textContent(),/Reviewer-selected total: 1 \/ 2/);
+ // A delayed read must not overwrite the user's subsequent edits.
+ await page.evaluate(()=>{const read=File.prototype.text;File.prototype.text=function(){return new Promise(resolve=>{window.finishRead=async()=>resolve(await read.call(this));});};});
+ await page.locator('#source-file').setInputFiles({name:'stale.txt',mimeType:'text/plain',buffer:Buffer.from('Stale source')});
+ await page.waitForFunction(()=>typeof window.finishRead==='function');
+ await page.getByLabel('Reference notes').fill('Newer source');
+ await page.evaluate(()=>window.finishRead());
+ assert.equal(await page.getByLabel('Reference notes').inputValue(),'Newer source');
  await page.getByRole('button',{name:'Clear answer'}).click();
  await page.getByRole('button',{name:'Evaluate answer'}).click();
  assert.equal(await page.locator('#score-number').textContent(),'0');
