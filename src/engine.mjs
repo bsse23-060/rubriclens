@@ -105,8 +105,13 @@ export function retrieve(source,query,{limit=3}={}) {
   });
   return scored.filter(c=>c.score>0).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id)).slice(0,limit);
 }
+export function validateDistinctCriteria(criteria){
+ const keys=criteria.map(c=>c.label.normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('en-US'));
+ if(new Set(keys).size!==keys.length)throw Error('Rubric criteria must have distinct labels; duplicate points cannot be awarded.');
+}
 export function assess({answer,criteria,source='',model}) {
   if(!model?.weights||!Array.isArray(criteria)||!criteria.length||criteria.length>8)throw new Error('Provide 1–8 criteria and a fitted model.');
+  validateDistinctCriteria(criteria);
   const empty=!String(answer??'').trim(), normalized=String(answer??'').trim();
   const rows=criteria.map((criterion,i)=>{
     const f=criterionFeatures(normalized,criterion,model.idf??{}), {p,contributions}=probability(f.vector,model);
@@ -134,6 +139,7 @@ export function parseReviewReport(text,model){
  const phrase=value=>validText(value,8000)&&value.trim()===value&&value.length>0&&!/[|\r\n]/.test(value);
  const {question,answer,source,criteria}=report;
  if(!validText(question,4000)||!question.trim()||!validText(answer,6000)||!validText(source,20000)||!Array.isArray(criteria)||criteria.length<1||criteria.length>8||!criteria.every(c=>c&&phrase(c.label)&&Array.isArray(c.aliases)&&c.aliases.every(phrase)))throw Error('Invalid assessment inputs.');
+ validateDistinctCriteria(criteria);
  if(criteria.map(c=>[c.label,...c.aliases].join(' | ')).join('\n').length>8000)throw Error('Rubric exceeds the supported length.');
  const items=report.humanReview?.items;
  if(!Array.isArray(items)||items.length!==criteria.length||!items.every((r,i)=>r&&r.criterionIndex===i+1&&[null,0,1].includes(r.points)&&validText(r.rationale,400)))throw Error('Invalid reviewer decisions.');
@@ -160,4 +166,17 @@ export function diagnosticRows(dataset,challenge,model){
  const score=(q,e)=>assess({answer:e.answer,criteria:q.criteria,source:q.source,model}).rows.map((r,i)=>({score:r.modelScore,suggestion:r.suggestion,expected:e.labels[i],flagged:r.decision==='review'}));
  return {holdout:dataset.questions.filter(q=>q.split==='test').flatMap(q=>q.examples.flatMap(e=>score(q,e))),
  challenge:challenge.examples.flatMap(e=>score(dataset.questions.find(q=>q.id===e.group),e))};
+}
+
+// Plain-text review output deliberately excludes source text, answer and model
+// scores. Recompute completion rather than trusting derived flags or totals.
+export function reviewedFeedback(report){
+ const rows=report?.rows,items=report?.humanReview?.items;
+ if(!Array.isArray(rows)||!rows.length||!Array.isArray(items)||items.length!==rows.length)throw Error('Complete all reviewer decisions first.');
+ const total=items.reduce((sum,item,i)=>{
+   const row=rows[i],note=item.rationale;
+   if(item.criterionIndex!==i+1||![0,1].includes(item.points)||typeof note!=='string'||((row.decision==='review'||item.points!==row.suggestion)&&!note.trim()))throw Error('Complete all reviewer decisions and required rationales first.');
+   return sum+item.points;
+ },0);
+ return ['RUBRIC REVIEW — human-entered decisions (not authenticated)',report.question,'Reviewer-selected total: '+total+' / '+rows.length,'',...rows.flatMap((row,i)=>[String(i+1)+'. '+row.criterion+' — '+items[i].points+'/1',items[i].rationale.trim()||'No additional rationale.',''])].join('\n');
 }

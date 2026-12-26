@@ -14,7 +14,7 @@ try {
   server.stdout.on('data',s=>{output+=s;const match=output.match(/http:\/\/127\.0\.0\.1:\d+/);if(match){clearTimeout(timeout);resolve(match[0]);}});
   server.once('exit',code=>{clearTimeout(timeout);reject(Error('Local server exited '+code));});
  });
- const launch={headless:true};if(process.env.PLAYWRIGHT_CHANNEL)launch.channel=process.env.PLAYWRIGHT_CHANNEL;
+ const launch={headless:true};if(process.env.CHROMIUM_PATH)launch.executablePath=process.env.CHROMIUM_PATH;if(process.env.PLAYWRIGHT_CHANNEL)launch.channel=process.env.PLAYWRIGHT_CHANNEL;
  browser=await chromium.launch(launch);
  const page=await browser.newPage({viewport:{width:1440,height:1050},deviceScaleFactor:1,acceptDownloads:true});
  const errors=[],unexpectedRequests=[];
@@ -52,10 +52,15 @@ try {
  assert.ok(await page.locator('.evidence').count()>0);
  await page.getByLabel('Decision for criterion 1').selectOption('1');
  await page.getByLabel('Decision for criterion 2').selectOption('0');
- assert.match(await page.locator('#review-message').textContent(),/No reviewed total/);
+ assert.match(await page.locator('#review-message').textContent(),/No reviewed total/);assert.ok(await page.locator('#feedback-download').isDisabled());
  await page.getByLabel('Rationale for criterion 1').fill('The first criterion is stated correctly.');
  await page.getByLabel('Rationale for criterion 2').fill('The second statement incorrectly claims no expiration.');
  assert.match(await page.locator('#review-message').textContent(),/Reviewer-selected total: 1 \/ 2/);
+ const feedbackDownload=page.waitForEvent('download');await page.locator('#feedback-download').click();
+ const feedback=await fs.readFile(await (await feedbackDownload).path(),'utf8');
+ assert.match(feedback,/Reviewer-selected total: 1 \/ 2/);
+ assert.match(feedback,/The second statement incorrectly claims no expiration/);
+ assert.ok(!feedback.includes('<script>alert'));
  // Repeated evaluation of identical inputs is idempotent and must not erase reviewer decisions.
  await page.getByRole('button',{name:'Evaluate answer'}).click();
  assert.match(await page.locator('#review-message').textContent(),/Reviewer-selected total: 1 \/ 2/);
@@ -87,6 +92,14 @@ try {
  await page.getByRole('button',{name:'Clear answer'}).click();
  await page.getByRole('button',{name:'Evaluate answer'}).click();
  assert.equal(await page.locator('#score-number').textContent(),'0');
+ await page.locator('#docs-example').click();
+ assert.match(await page.locator('#source').inputValue(),/docs.python.org/);
+ await page.locator('#answer').fill('First to arrive is first removed. A deque efficiently appends and removes at both ends.');
+ await page.locator('#evaluate').click();
+ assert.equal(await page.locator('.criterion').count(),2);
+ assert.ok(await page.locator('.evidence').count()>0);
+ await page.locator('#rubric').fill('FIFO | arrival order\n fifo | queue');
+ await page.locator('#evaluate').click();assert.match(await page.locator('#error').textContent(),/distinct labels/);
  assert.deepEqual(errors,[]);assert.deepEqual(unexpectedRequests,[]);
  const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  await mobile.goto(url);await mobile.getByText('Evaluation finished locally',{exact:false}).waitFor();
