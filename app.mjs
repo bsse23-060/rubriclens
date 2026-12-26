@@ -1,4 +1,4 @@
-import { assess, parseReviewReport, riskCoverage, diagnosticRows } from './src/engine.mjs';
+import { assess, parseReviewReport, riskCoverage, diagnosticRows, reviewedFeedback } from './src/engine.mjs';
 const $=id=>document.getElementById(id);
 const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const pct=x=>(x*100).toFixed(1)+'%';
@@ -22,7 +22,7 @@ function parseCriteria(s){
 }
 function invalidate(){
  revision++;
- last=null;$('import-status').textContent='';$('human-summary').hidden=true;$('export-note').hidden=true;$('download').disabled=true;$('compare').disabled=true;$('comparison').hidden=true;
+ last=null;$('import-status').textContent='';$('human-summary').hidden=true;$('export-note').hidden=true;$('download').disabled=true;$('feedback-download').disabled=true;$('compare').disabled=true;$('comparison').hidden=true;
  $('score-number').textContent='—';$('score-total').textContent=' / —';$('score-message').textContent='Inputs changed. Evaluate to refresh the results.';
  $('score-label').textContent='SUGGESTED POINTS';$('review-badge').textContent='READY';$('review-badge').className='badge';
  $('score-icon').textContent='◎';$('criteria-results').replaceChildren();
@@ -62,6 +62,7 @@ function updateHumanReview(){
  review.reviewedCriteria=review.items.filter(item=>item.complete).length;review.maxCriteria=review.items.length;
  review.status=review.reviewedCriteria===review.maxCriteria?'reviewer-completed':'incomplete';
  review.reviewerSelectedTotal=review.status==='reviewer-completed'?review.items.reduce((sum,item)=>sum+item.points,0):null;
+ $('feedback-download').disabled=review.reviewerSelectedTotal===null;
  $('human-summary').hidden=false;$('review-count').textContent=review.reviewedCriteria+' / '+review.maxCriteria+' complete';
  $('review-message').textContent=review.reviewerSelectedTotal===null?'No reviewed total yet. For flagged criteria or overrides, add a short rationale to complete the review.':'Reviewer-selected total: '+review.reviewerSelectedTotal+' / '+review.maxCriteria+' (separate from model suggestions).';
 }
@@ -96,7 +97,7 @@ function evaluate(){
  try{
   const question=$('question').value.trim(),answer=$('answer').value,source=$('source').value,criteria=parseCriteria($('rubric').value);
   if(!question)throw Error('Enter a question before evaluating.');
-  if(answer.length>6000||source.length>20000)throw Error('Input exceeds the supported length.');
+  if(question.length>4000||$('rubric').value.length>8000||answer.length>6000||source.length>20000)throw Error('Input exceeds the supported length.');
   const assessment=assess({answer,criteria,source,model});
   last={schema:'rubriclens.report.v1',modelVersion:model.version,datasetSHA256:model.datasetSHA256,question,answer,source,criteria,...assessment,humanReview:{status:'incomplete',reviewedCriteria:0,maxCriteria:assessment.rows.length,reviewerSelectedTotal:null,items:assessment.rows.map(r=>({criterionIndex:r.index,points:null,rationale:'',complete:false}))}};
   $('score-number').textContent=String(assessment.suggestedPoints);$('score-total').textContent=' / '+assessment.maxPoints;
@@ -146,6 +147,24 @@ $('reset-demo').addEventListener('click',()=>{if(appReady){loadQuestion('overfit
 $('evaluate').addEventListener('click',evaluate);
 $('compare').addEventListener('click',compareLabels);
 $('download').addEventListener('click',download);
+$('feedback-download').addEventListener('click',()=>{
+ if(!last)return;
+ try{
+  const blob=new Blob([reviewedFeedback(last)],{type:'text/plain;charset=utf-8'}),a=make('a');
+  a.href=URL.createObjectURL(blob);a.download='rubriclens-reviewed-feedback.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ }catch(e){$('error').textContent=e.message;}
+});
+$('docs-example').addEventListener('click',()=>{
+ if(!appReady)return;
+ $('question-picker').value='custom';loadQuestion('custom');
+ $('question').value='Explain queue ordering and why collections.deque is preferable to a Python list for queues.';
+ // Factual paraphrases, Python documentation §5.1.2, not student records.
+ $('source').value='A queue removes elements in arrival order. Removing an element at the front of a Python list moves all subsequent elements. collections.deque supports efficient insertion and removal at either end. See https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-queues';
+ $('rubric').value='FIFO ordering | first element added leaves first | arrival order\nEfficient deque operations | list shifts subsequent elements | deque efficient at both ends';
+ $('answer').value='';
+ $('sample-domain').textContent='Python documentation–based custom rubric · no student data';
+ invalidate();$('answer').focus();
+});
 $('source-file').addEventListener('change',async e=>{
  const file=e.target.files[0];if(!file)return;
  const seq=++uploadSequence,started=revision;e.target.value='';

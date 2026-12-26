@@ -23,6 +23,7 @@ This is an independent, AI-assisted portfolio prototype with an originally autho
 - Inspect review flags triggered by borderline scores, negation cues, or absent matching source passages. Add independent human decisions and rationales; a reviewer-selected total appears only after all criteria have been reviewed.
 - Compare synthetic gold labels and model suggestions, including **known stress-test failures**.
 - Export a structured JSON assessment report, with model version, dataset fingerprint, rubric, input, evidence and review reasons and separate reviewer decisions.
+- Export a compact human-reviewed feedback text only after all reviewer decisions and required rationales are complete. The output recomputes the reviewed total, omits the answer, full reference and model scores, and does not authenticate the reviewer. Duplicate rubric labels are rejected to prevent double-counting. A custom worked rubric references [Python docs §5.1.2](https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-queues) via factual paraphrases, not actual student data.
 - Resume a saved report locally: the same model version and benchmark are required; all model outputs and review completion totals are recomputed. Imported human decisions are unauthenticated notes, not verified grades.
 - Run the same engine offline in Node.js and the browser. Answer and source text are processed locally, not transmitted to a scoring service.
 

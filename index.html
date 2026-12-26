@@ -34,7 +34,7 @@
   <div class="layout">
    <div class="panel input-panel">
     <div class="panel-heading"><div><span class="step">01</span><h3>Prepare an assessment</h3></div><span class="badge">PRIVATE · LOCAL</span></div>
-    <div class="field"><label for="question-picker">Sample question</label><select id="question-picker"><option>Loading examples…</option></select><span class="help" id="sample-domain"></span></div>
+    <div class="field"><label for="question-picker">Sample question</label><select id="question-picker"><option>Loading examples…</option></select><span class="help" id="sample-domain"></span><button type="button" class="button secondary" id="docs-example">Try Python documentation rubric</button></div>
     <div class="field"><label for="answer-picker">Sample answer</label><select id="answer-picker" disabled><option>Choose a question first</option></select></div>
     <div class="field"><label for="question">Question</label><textarea id="question" rows="2" maxlength="4000" placeholder="Enter the short-answer question"></textarea></div>
     <div class="field"><div class="labelrow"><label for="source">Reference notes</label><label class="upload" for="source-file">↑ Upload .txt / .md</label><input type="file" accept=".txt,.md,text/plain,text/markdown" id="source-file" class="sr-only"></div><textarea id="source" rows="4" maxlength="20000" placeholder="Paste reference material here"></textarea><span class="help">Text only, up to 20,000 characters. Reference passages stay on this device.</span></div>
@@ -54,7 +54,7 @@
     <div id="criteria-results" class="criteria-list"></div>
     <div id="human-summary" class="human-summary" hidden role="status" aria-live="polite"><strong>Human review · <span id="review-count">0</span></strong><p id="review-message"></p></div>
     <div id="comparison" class="comparison" hidden><strong>Synthetic label check</strong><p id="comparison-text"></p></div>
-    <p class="help" id="export-note" hidden>Export includes the source, answer, rubric and reviewer notes. Keep it private if using anything other than synthetic examples.</p><div class="actions export"><button id="download" class="button secondary" type="button" disabled>↓ Export report</button><button id="compare" class="button secondary" type="button" disabled>Compare example labels</button></div>
+    <p class="help" id="export-note" hidden>JSON export includes the source, answer, rubric and reviewer notes. Reviewed feedback text includes only the question, rubric, reviewer points and rationales; available only after review is complete. Keep it private if using anything other than synthetic examples.</p><div class="actions export"><button id="feedback-download" class="button secondary" type="button" disabled>Export reviewed feedback (.txt)</button><button id="download" class="button secondary" type="button" disabled>↓ Export report</button><button id="compare" class="button secondary" type="button" disabled>Compare example labels</button></div>
    </div>
   </div>
  </section>

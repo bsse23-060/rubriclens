@@ -86,3 +86,16 @@ test('risk-coverage audit agrees with stored benchmark at default floor and cove
  assert.equal(b[0].coverage,audit.unflagged.coverage);assert.ok(Math.abs(1-b[0].risk-audit.unflagged.accuracy)<1e-12);
  for(const seq of [a,b])assert.ok(seq.every((x,i)=>!i||x.coverage<=seq[i-1].coverage));
 });
+
+test('duplicate criterion labels cannot award repeated points or be imported',()=>{
+ const r=reportFixture();r.criteria=[{label:'FIFO',aliases:[]},{label:' fifo ',aliases:[]}];r.humanReview.items=[{criterionIndex:1,points:1,rationale:''},{criterionIndex:2,points:1,rationale:''}];
+ assert.throws(()=>assess({answer:'FIFO',criteria:r.criteria,source:'FIFO',model}),/distinct labels/);
+ r.criteria[1].label='fifo';assert.throws(()=>parseReviewReport(JSON.stringify(r),model),/distinct labels/);
+});
+test('reviewed feedback refuses incomplete reviews and recomputes the total',async()=>{
+ const {reviewedFeedback}=await import('../src/engine.mjs');
+ const report={question:'Queue order?',answer:'private answer',source:'private source',rows:[{criterion:'FIFO',decision:'review',suggestion:0}],humanReview:{reviewerSelectedTotal:99,items:[{criterionIndex:1,points:1,rationale:''}]}};
+ assert.throws(()=>reviewedFeedback(report),/rationales/);
+ report.humanReview.items[0].rationale='Correct arrival order.';
+ const output=reviewedFeedback(report);assert.match(output,/Reviewer-selected total: 1 \/ 1/);assert.match(output,/Correct arrival order/);assert.ok(!output.includes('private'));
+});
