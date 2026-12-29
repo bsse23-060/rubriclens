@@ -99,3 +99,15 @@ test('reviewed feedback refuses incomplete reviews and recomputes the total',asy
  report.humanReview.items[0].rationale='Correct arrival order.';
  const output=reviewedFeedback(report);assert.match(output,/Reviewer-selected total: 1 \/ 1/);assert.match(output,/Correct arrival order/);assert.ok(!output.includes('private'));
 });
+
+test('retrieved quotations preserve repeated punctuation, quotes and spacing',()=>{
+ const source='Does a cache expire?! Yes... sometimes. “Use a cache.”  Never share tokens.';
+ const parts=chunkSource(source);
+ assert.equal(parts[0].text,source);
+ assert.equal(retrieve(source,'cache tokens')[0].text,source);
+ const long='DNS TTL '+Array(140).fill('cached').join('  ')+'?!';
+ const chunks=chunkSource(long);
+ assert.ok(chunks.length>1);
+ assert.ok(chunks.every(p=>long.includes(p.text)));
+ assert.ok(chunks.at(-1).text.endsWith('?!'));
+});

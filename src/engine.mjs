@@ -79,15 +79,22 @@ export function chunkSource(source) {
   const paras=String(source??'').trim().split(/\n\s*\n|\n+/).filter(p=>p.trim());
   const out=[];
   for(const p of paras) {
-    const sentences=p.trim().match(/[^.!?]+[.!?]?/g)??[p];
+    // Keep punctuation runs and original inter-sentence whitespace in each
+    // retrieved passage; it must be a contiguous quotation of the input.
+    const sentences=p.trim().match(/[^.!?]+[.!?]*|[.!?]+/g)??[p];
     let current='';
     for(const sentence of sentences) {
-      const s=sentence.trim(); if(!s)continue;
-      if(current.length+s.length>360&&current){out.push(current);current='';}
-      if(s.length>500){if(current){out.push(current);current='';}const words=s.split(/\s+/);let seg='';for(const w of words){if(seg.length+w.length>360&&seg){out.push(seg);seg='';}seg+=(seg?' ':'')+w;}if(seg)out.push(seg);}
-      else current+=(current?' ':'')+s;
+      if(!sentence.trim())continue;
+      if(current.length+sentence.length>360&&current){out.push(current.trim());current='';}
+      if(sentence.trim().length>500){
+        if(current){out.push(current.trim());current='';}
+        const words=sentence.match(/\s*\S+/g)??[];let seg='';
+        for(const w of words){if(seg.length+w.length>360&&seg){out.push(seg.trim());seg='';}seg+=w;}
+        if(seg)out.push(seg.trim());
+      }
+      else current+=sentence;
     }
-    if(current)out.push(current);
+    if(current.trim())out.push(current.trim());
   }
   return out.map((text,i)=>({id:'P'+(i+1),text,tokens:tokenize(text,{content:true})})).filter(p=>p.tokens.length);
 }

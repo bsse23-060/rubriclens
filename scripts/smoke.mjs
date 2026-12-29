@@ -40,6 +40,15 @@ try {
   await page.screenshot({path:path.join(root,'docs','preview.png'),fullPage:false,animations:'disabled'});
   await page.screenshot({path:path.join(root,'docs','dashboard.png'),fullPage:true,animations:'disabled'});
  }
+ // Retrieved evidence must quote the supplied text verbatim, including punctuation.
+ await page.getByLabel('Sample question').selectOption('custom');
+ const quote='Does a cache expire?! Yes... sometimes. “Use a cache.”  Never share tokens.';
+ await page.getByLabel('Question',{exact:true}).fill('What does the reference say about cache entries?');
+ await page.getByLabel('Reference notes').fill(quote);
+ await page.getByLabel('Rubric criteria').fill('Cache expire');
+ await page.getByLabel('Student answer').fill('A cache can expire.');
+ await page.getByRole('button',{name:'Evaluate answer'}).click();
+ assert.equal(await page.locator('.evidence blockquote').first().textContent(),quote);
  // A new source and custom rubric. Verify text stays local, including markup-like content.
  await page.getByLabel('Sample question').selectOption('custom');
  await page.getByLabel('Question',{exact:true}).fill('What does a cache do?');
