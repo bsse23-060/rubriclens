@@ -87,6 +87,53 @@ try {
  report.modelVersion='mismatched';await page.locator('#report-file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(report))});
  await page.getByText('Report belongs to a different model',{exact:false}).waitFor();
  assert.match(await page.locator('#review-message').textContent(),/Reviewer-selected total: 1 \/ 2/);
+ // Compare two exported human reviews without importing either over the other.
+ // The scores have identical totals but opposite decisions on each criterion.
+ const comparePage=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true});
+ comparePage.on('pageerror',err=>errors.push(err.message));
+ const tracked=[];
+ comparePage.on('request',req=>tracked.push(req.url()));
+ await comparePage.goto(url);await comparePage.getByText('Evaluation finished locally',{exact:false}).waitFor();
+ await comparePage.locator('#docs-example').click();
+ await comparePage.getByLabel('Student answer').fill('The first added item leaves first. A deque efficiently adds and removes from either end.');
+ await comparePage.getByRole('button',{name:'Evaluate answer'}).click();
+ const choose=async(a,b)=>{for(const [i,n] of [a,b].entries()){
+   await comparePage.getByLabel('Decision for criterion '+(i+1)).selectOption(String(n));
+   await comparePage.getByLabel('Rationale for criterion '+(i+1)).fill('Reviewed '+(i+1)+' = '+n+' independently.');
+ }};
+ await choose(0,1);
+ const pr=comparePage.waitForEvent('download');await comparePage.getByRole('button',{name:'Export report'}).click();
+ const exported=await fs.readFile(await (await pr).path());
+ await choose(1,0);
+ const openComparison=comparePage.locator('#moderation summary');
+ await openComparison.focus();await openComparison.press('Enter');
+ const peerInput=comparePage.getByLabel('Second review report (.json)');
+ await openComparison.press('Tab');assert.ok(await peerInput.evaluate(el=>el===document.activeElement));
+ const requestsBefore=tracked.length;
+ const pair=async(buffer)=>peerInput.setInputFiles({name:'second.json',mimeType:'application/json',buffer});
+ await pair(exported);
+ await comparePage.getByText('0 agree · 2 disagree · 0 incomplete.',{exact:false}).waitFor();
+ assert.ok((await comparePage.locator('#peer-rows li').first().textContent()).includes('Second review: 0/1'));
+ assert.equal(await comparePage.getByLabel('Decision for criterion 1').inputValue(),'1');
+ await comparePage.getByLabel('Decision for criterion 1').selectOption('');
+ await comparePage.getByText('0 agree · 1 disagree · 1 incomplete.',{exact:false}).waitFor();
+ assert.ok(await comparePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ await comparePage.getByRole('button',{name:'Remove comparison'}).click();
+ assert.ok(await peerInput.evaluate(el=>el===document.activeElement));
+ assert.equal(await comparePage.locator('#peer-rows li').count(),0);
+ const wrong=JSON.parse(exported);wrong.answer+=' Additional text.';
+ await pair(Buffer.from(JSON.stringify(wrong)));await comparePage.getByText('Cannot compare: answer differs',{exact:false}).waitFor();
+ assert.equal(await comparePage.locator('#peer-rows li').count(),0);
+ await pair(exported);await comparePage.getByText('0 agree · 1 disagree · 1 incomplete.',{exact:false}).waitFor();
+ // A pending read for the old answer must not reappear after the workspace changes.
+ await comparePage.evaluate(()=>{const read=File.prototype.text;File.prototype.text=function(){return new Promise(resolve=>{window.releasePeer=async()=>resolve(await read.call(this));});};});
+ await pair(exported);await comparePage.waitForFunction(()=>typeof window.releasePeer==='function');
+ await comparePage.getByLabel('Student answer').fill('Now a different answer.');
+ await comparePage.evaluate(()=>window.releasePeer());
+ assert.equal(await comparePage.locator('#peer-rows li').count(),0);
+ assert.ok(await peerInput.isDisabled());
+ assert.equal(tracked.length,requestsBefore,'Review comparison should not send requests');
+ await comparePage.close();
  // A delayed read must not overwrite the user's subsequent edits.
  await page.evaluate(()=>{const read=File.prototype.text;File.prototype.text=function(){return new Promise(resolve=>{window.finishRead=async()=>resolve(await read.call(this));});};});
  await page.locator('#source-file').setInputFiles({name:'stale.txt',mimeType:'text/plain',buffer:Buffer.from('Stale source')});

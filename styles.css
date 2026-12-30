@@ -143,3 +143,12 @@ td:nth-child(3){color:var(--green2);font-weight:750}
 #report-file:focus-visible + button, .actions:focus-within #import-report-label{outline:2px solid currentColor;outline-offset:3px}#import-report-label{cursor:pointer}#import-status{overflow-wrap:anywhere}
 
 .risk-detail{margin:1rem 0;padding:.9rem;border:1px solid #c7d6ce;border-radius:.5rem}.risk-detail summary{cursor:pointer;font-weight:650}.risk-detail .table-scroll{overflow:auto}
+
+.moderation{margin-block:1rem;border-block:1px solid var(--line);padding-block:.8rem;overflow-wrap:anywhere}
+.moderation summary{cursor:pointer;font-weight:700}
+.moderation label{display:block;font-weight:600;margin:.8rem 0 .35rem}
+.moderation input[type=file]{max-width:100%;font:inherit}
+.moderation ol{padding-inline-start:1.3rem}
+.moderation li{margin:.7rem 0}
+.moderation li p{margin:.2rem 0;white-space:pre-wrap}
+.moderation [hidden]{display:none}

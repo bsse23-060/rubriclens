@@ -53,6 +53,15 @@
     <div class="warning" role="note"><strong>Reviewer in control.</strong> A model score measures lexical support, not true correctness. Retrieved passages are reference excerpts, not proof of what a student knows.</div>
     <div id="criteria-results" class="criteria-list"></div>
     <div id="human-summary" class="human-summary" hidden role="status" aria-live="polite"><strong>Human review · <span id="review-count">0</span></strong><p id="review-message"></p></div>
+    <details id="moderation" class="moderation">
+     <summary>Compare a second human review</summary>
+     <p class="help" id="moderation-help">Choose another exported JSON report for the exact same question, answer, reference and rubric. This compares the decisions side by side without changing yours. Neither reviewer’s identity is verified.</p>
+     <label for="peer-file">Second review report (.json)</label>
+     <input type="file" id="peer-file" accept=".json,application/json" aria-describedby="moderation-help" disabled>
+     <p id="peer-status" role="status" class="help"></p>
+     <ol id="peer-rows"></ol>
+     <button type="button" id="clear-peer" class="button secondary" hidden>Remove comparison</button>
+    </details>
     <div id="comparison" class="comparison" hidden><strong>Synthetic label check</strong><p id="comparison-text"></p></div>
     <p class="help" id="export-note" hidden>JSON export includes the source, answer, rubric and reviewer notes. Reviewed feedback text includes only the question, rubric, reviewer points and rationales; available only after review is complete. Keep it private if using anything other than synthetic examples.</p><div class="actions export"><button id="feedback-download" class="button secondary" type="button" disabled>Export reviewed feedback (.txt)</button><button id="download" class="button secondary" type="button" disabled>↓ Export report</button><button id="compare" class="button secondary" type="button" disabled>Compare example labels</button></div>
    </div>
