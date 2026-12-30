@@ -117,7 +117,7 @@ try {
  assert.equal(await comparePage.getByLabel('Decision for criterion 1').inputValue(),'1');
  await comparePage.getByLabel('Decision for criterion 1').selectOption('');
  await comparePage.getByText('0 agree · 1 disagree · 1 incomplete.',{exact:false}).waitFor();
- assert.ok(await comparePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ assert.ok(await comparePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'A long reference URL and the paired review must fit a 390px viewport');
  await comparePage.getByRole('button',{name:'Remove comparison'}).click();
  assert.ok(await peerInput.evaluate(el=>el===document.activeElement));
  assert.equal(await comparePage.locator('#peer-rows li').count(),0);
