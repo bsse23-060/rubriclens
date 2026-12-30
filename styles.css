@@ -75,8 +75,8 @@ code{color:var(--green2);font-size:.9em;background:#152f39;padding:1px 4px;borde
 .score-card p{margin:5px 0 0;font-size:13px;color:var(--sub)}
 .score-icon{font-size:50px;line-height:1;color:var(--green)}
 .warning{border-left:3px solid var(--amber);border-radius:6px;background:#3b33255a;padding:11px 13px;color:#e9d7b9;font-size:12px;margin-bottom:16px}
-.criteria-list{display:grid;gap:12px}
-.criterion{border:1px solid var(--line);padding:14px;border-radius:12px;background:#12202c}
+.criteria-list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.criterion{min-width:0;overflow-wrap:anywhere;border:1px solid var(--line);padding:14px;border-radius:12px;background:#12202c}
 .criterion-head{display:flex;justify-content:space-between;align-items:start;gap:12px}
 .criterion h4{margin:0;font-size:14px;line-height:1.4}
 .tag{font-size:10px;font-weight:800;letter-spacing:.45px;text-transform:uppercase;padding:4px 7px;border-radius:7px;white-space:nowrap}
@@ -143,3 +143,12 @@ td:nth-child(3){color:var(--green2);font-weight:750}
 #report-file:focus-visible + button, .actions:focus-within #import-report-label{outline:2px solid currentColor;outline-offset:3px}#import-report-label{cursor:pointer}#import-status{overflow-wrap:anywhere}
 
 .risk-detail{margin:1rem 0;padding:.9rem;border:1px solid #c7d6ce;border-radius:.5rem}.risk-detail summary{cursor:pointer;font-weight:650}.risk-detail .table-scroll{overflow:auto}
+
+.moderation{margin-block:1rem;border-block:1px solid var(--line);padding-block:.8rem;overflow-wrap:anywhere}
+.moderation summary{cursor:pointer;font-weight:700}
+.moderation label{display:block;font-weight:600;margin:.8rem 0 .35rem}
+.moderation input[type=file]{max-width:100%;font:inherit}
+.moderation ol{padding-inline-start:1.3rem}
+.moderation li{margin:.7rem 0}
+.moderation li p{margin:.2rem 0;white-space:pre-wrap}
+.moderation [hidden]{display:none}

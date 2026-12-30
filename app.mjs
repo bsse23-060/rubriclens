@@ -1,10 +1,10 @@
-import { assess, parseReviewReport, riskCoverage, diagnosticRows, reviewedFeedback } from './src/engine.mjs';
+import { assess, compareReviews, reviewComplete, parseReviewReport, riskCoverage, diagnosticRows, reviewedFeedback } from './src/engine.mjs';
 const $=id=>document.getElementById(id);
 const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const pct=x=>(x*100).toFixed(1)+'%';
 const score=x=>x.toFixed(2);
 const plus=x=>(x>=0?'+':'')+x.toFixed(2);
-let revision=0,uploadSequence=0;
+let revision=0,uploadSequence=0, peerSequence=0,peer=null;
 let dataset,model,results,challenge,audit,last=null,activeQuestion=null,activeExample=null,appReady=false;
 const elements=['question','source','rubric','answer'].map($);
 const fetchJSON=async path=>{
@@ -21,7 +21,7 @@ function parseCriteria(s){
  return rows;
 }
 function invalidate(){
- revision++;
+ revision++; clearPeer(); $('peer-file').disabled=true;
  last=null;$('import-status').textContent='';$('human-summary').hidden=true;$('export-note').hidden=true;$('download').disabled=true;$('feedback-download').disabled=true;$('compare').disabled=true;$('comparison').hidden=true;
  $('score-number').textContent='—';$('score-total').textContent=' / —';$('score-message').textContent='Inputs changed. Evaluate to refresh the results.';
  $('score-label').textContent='SUGGESTED POINTS';$('review-badge').textContent='READY';$('review-badge').className='badge';
@@ -58,11 +58,12 @@ function updateHumanReview(){
  if(!last)return;
  revision++;
  const review=last.humanReview;
- review.items=review.items.map(item=>{const row=last.rows[item.criterionIndex-1];const choice=item.points;const rationaleNeeded=choice!==null&&(row.decision==='review'||choice!==row.suggestion);return {...item,complete:choice!==null&&(!rationaleNeeded||item.rationale.trim().length>0)};});
+ review.items=review.items.map(item=>{const row=last.rows[item.criterionIndex-1];return {...item,complete:reviewComplete(row,item)};});
  review.reviewedCriteria=review.items.filter(item=>item.complete).length;review.maxCriteria=review.items.length;
  review.status=review.reviewedCriteria===review.maxCriteria?'reviewer-completed':'incomplete';
  review.reviewerSelectedTotal=review.status==='reviewer-completed'?review.items.reduce((sum,item)=>sum+item.points,0):null;
  $('feedback-download').disabled=review.reviewerSelectedTotal===null;
+ if(peer)renderPeer();
  $('human-summary').hidden=false;$('review-count').textContent=review.reviewedCriteria+' / '+review.maxCriteria+' complete';
  $('review-message').textContent=review.reviewerSelectedTotal===null?'No reviewed total yet. For flagged criteria or overrides, add a short rationale to complete the review.':'Reviewer-selected total: '+review.reviewerSelectedTotal+' / '+review.maxCriteria+' (separate from model suggestions).';
 }
@@ -107,7 +108,7 @@ function evaluate(){
   $('score-icon').textContent=assessment.requiresReview?'!':'✓';
   $('criteria-results').replaceChildren(...assessment.rows.map(showCriterion));
   $('status').textContent='Evaluation finished locally · '+assessment.rows.length+' criteria · model v'+model.version;
-  updateHumanReview();$('export-note').hidden=false;$('download').disabled=false;$('compare').disabled=!checkExampleMatch();
+  $('peer-file').disabled=false;updateHumanReview();$('export-note').hidden=false;$('download').disabled=false;$('compare').disabled=!checkExampleMatch();
  }catch(err){invalidate();$('error').textContent=err.message??'Evaluation failed.';}
 }
 function compareLabels(){
@@ -194,6 +195,34 @@ $('report-file').addEventListener('change',async e=>{
   $('sample-domain').textContent='Imported report - model recomputed';
   $('import-status').textContent='Report restored locally. Reviewer notes came from the file; verify them before relying on any total.';
  }catch(err){if(seq===uploadSequence)$('import-status').textContent=err.message;}
+});
+function clearPeer(){
+ ++peerSequence;peer=null;
+ $('peer-rows').replaceChildren();$('clear-peer').hidden=true;$('peer-status').textContent='';
+}
+function renderPeer(){
+ const diff=compareReviews(last,peer);
+ const summary=diff.agree+' agree · '+diff.disagree+' disagree · '+diff.incomplete+' incomplete. Only decisions complete on both sides count toward agreement.';
+ if($('peer-status').textContent!==summary)$('peer-status').textContent=summary;
+ const description=(name,item,row)=>name+': '+(item.points===null?'not marked':item.points+'/1'+(!reviewComplete(row,item)?' (rationale needed)':''))+' · '+(item.rationale.trim()||'No rationale.');
+ $('peer-rows').replaceChildren(...diff.rows.map((r,i)=>{
+  const li=make('li');li.append(make('strong',r.criterion+' · '+r.state),make('p',description('This review',r.local,last.rows[i])),make('p',description('Second review',r.other,last.rows[i])));return li;
+ }));
+ $('clear-peer').hidden=false;
+}
+$('clear-peer').addEventListener('click',()=>{clearPeer();$('peer-status').textContent='Comparison removed. Your review is unchanged.';$('peer-file').focus();});
+$('peer-file').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f||!last)return;
+ e.target.value='';clearPeer();const seq=peerSequence;
+ $('peer-status').textContent='Reading second review locally…';
+ try{
+  if(f.size>500000)throw Error('Choose a report under 500 KB.');
+  const raw=await f.text();if(seq!==peerSequence||!last)return;
+  peer=parseReviewReport(raw,model);renderPeer();
+ }catch(error){
+  if(seq!==peerSequence)return;
+  clearPeer();$('peer-status').textContent=error.message;
+ }
 });
 async function main(){
  try{

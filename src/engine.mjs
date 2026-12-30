@@ -175,6 +175,31 @@ export function diagnosticRows(dataset,challenge,model){
  challenge:challenge.examples.flatMap(e=>score(dataset.questions.find(q=>q.id===e.group),e))};
 }
 
+// A suggested score, a missing decision, and a completed zero are distinct.
+export function reviewComplete(row,item){
+ return [0,1].includes(item.points) && typeof item.rationale==='string' &&
+   ((row.decision!=='review' && item.points===row.suggestion) || Boolean(item.rationale.trim()));
+}
+
+// Caller supplies a freshly evaluated workspace and a peer validated by parseReviewReport.
+// Never compare rows by label alone: different answers, references or aliases can change a mark.
+export function compareReviews(current,peer){
+ const mismatches=['question','answer','source'].filter(k=>current[k]!==peer[k]);
+ if(current.criteria.length!==peer.criteria.length || !current.criteria.every((a,i)=>{
+   const b=peer.criteria[i];
+   return a.label===b.label && a.aliases.length===b.aliases.length && a.aliases.every((v,j)=>v===b.aliases[j]);
+ }))mismatches.push('rubric');
+ if(mismatches.length)throw Error('Cannot compare: '+mismatches.join(', ')+' differs from the current assessment.');
+ const rows=current.rows.map((row,i)=>{
+   const local=current.humanReview.items[i], other=peer.items[i];
+   const state=!reviewComplete(row,local)||!reviewComplete(row,other)?'Incomplete':
+       local.points===other.points?'Agree':'Disagree';
+   return {criterion:row.criterion,state,local,other};
+ });
+ const count=state=>rows.filter(r=>r.state===state).length;
+ return {rows,agree:count('Agree'),disagree:count('Disagree'),incomplete:count('Incomplete')};
+}
+
 // Plain-text review output deliberately excludes source text, answer and model
 // scores. Recompute completion rather than trusting derived flags or totals.
 export function reviewedFeedback(report){
@@ -182,7 +207,7 @@ export function reviewedFeedback(report){
  if(!Array.isArray(rows)||!rows.length||!Array.isArray(items)||items.length!==rows.length)throw Error('Complete all reviewer decisions first.');
  const total=items.reduce((sum,item,i)=>{
    const row=rows[i],note=item.rationale;
-   if(item.criterionIndex!==i+1||![0,1].includes(item.points)||typeof note!=='string'||((row.decision==='review'||item.points!==row.suggestion)&&!note.trim()))throw Error('Complete all reviewer decisions and required rationales first.');
+   if(item.criterionIndex!==i+1||!reviewComplete(row,item))throw Error('Complete all reviewer decisions and required rationales first.');
    return sum+item.points;
  },0);
  return ['RUBRIC REVIEW — human-entered decisions (not authenticated)',report.question,'Reviewer-selected total: '+total+' / '+rows.length,'',...rows.flatMap((row,i)=>[String(i+1)+'. '+row.criterion+' — '+items[i].points+'/1',items[i].rationale.trim()||'No additional rationale.',''])].join('\n');
